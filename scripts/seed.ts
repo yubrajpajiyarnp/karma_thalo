@@ -1,0 +1,472 @@
+// Seeds a living demo workspace. Safe to re-run: it removes the previous demo first.
+// Run: pnpm db:seed
+import { hashPassword } from "better-auth/crypto";
+import { like } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
+import { randomBytes } from "node:crypto";
+import * as s from "../src/server/db/schema";
+import { seedDefaultRoles } from "../src/server/rbac/bootstrap";
+
+const pg = postgres(process.env.DATABASE_URL!, { max: 1, onnotice: () => {} });
+const db = drizzle(pg, { schema: s });
+
+const DOMAIN = "karmathalo.test";
+const PASSWORD = "demo-password-123";
+const now = new Date();
+const DAY = 86_400_000;
+
+/** Local date `days` from today at hh:mm. */
+function at(days: number, hh = 9, mm = 0) {
+  const d = new Date(now.getTime() + days * DAY);
+  d.setHours(hh, mm, 0, 0);
+  return d;
+}
+
+async function main() {
+  console.log("Seeding demo workspace…");
+
+  // --- reset previous demo ---
+  await db.delete(s.workspace).where(like(s.workspace.slug, "demo-studio"));
+  await db.delete(s.user).where(like(s.user.email, `%@${DOMAIN}`));
+
+  // --- workspace + roles ---
+  const [ws] = await db
+    .insert(s.workspace)
+    .values({ name: "Aayatra Studio", slug: "demo-studio", settings: { ackEscalationMinutes: 2, currency: "USD" } })
+    .returning();
+  const W = ws!.id;
+  const roles = await seedDefaultRoles(db, W);
+
+  // --- teams ---
+  const [design, eng, sales] = await db
+    .insert(s.team)
+    .values([
+      { workspaceId: W, name: "Design" },
+      { workspaceId: W, name: "Engineering" },
+      { workspaceId: W, name: "Sales" },
+    ])
+    .returning();
+
+  // --- 8 staff with generated avatars (not real people) ---
+  const people = [
+    { key: "anika", name: "Anika Shrestha", role: "owner", title: "Studio lead", team: design, presence: "online" },
+    { key: "priya", name: "Priya Karki", role: "admin", title: "Head of delivery", team: design, presence: "online" },
+    { key: "arjun", name: "Arjun Rai", role: "pm", title: "Project manager", team: eng, presence: "in_meeting" },
+    { key: "rina", name: "Rina Joshi", role: "member", title: "Product designer", team: design, presence: "on_leave" },
+    { key: "sam", name: "Sam Maharjan", role: "member", title: "Full-stack developer", team: eng, presence: "online" },
+    { key: "rohan", name: "Rohan Thapa", role: "member", title: "Designer", team: design, presence: "online", startDays: -1 },
+    { key: "maya", name: "Maya Gurung", role: "sales", title: "Account manager", team: sales, presence: "online" },
+    { key: "bikash", name: "Bikash Tamang", role: "qa", title: "QA engineer", team: eng, presence: "offline" },
+  ] as const;
+
+  const hash = await hashPassword(PASSWORD);
+  const U: Record<string, string> = {};
+  for (const p of people) {
+    const id = crypto.randomUUID();
+    U[p.key] = id;
+    await db.insert(s.user).values({
+      id,
+      name: p.name,
+      email: `${p.key}@${DOMAIN}`,
+      emailVerified: true,
+      image: `/avatars/${p.key}.svg`,
+      timezone: "Asia/Kathmandu",
+      skills: [],
+    });
+    await db.insert(s.account).values({ id: crypto.randomUUID(), accountId: id, providerId: "credential", userId: id, password: hash });
+    await db.insert(s.membership).values({
+      workspaceId: W,
+      userId: id,
+      roleId: roles[p.role],
+      title: p.title,
+      presence: p.presence,
+      startDate: "startDays" in p ? at(p.startDays) : at(-400),
+    });
+    await db.insert(s.teamMember).values({ teamId: p.team!.id, userId: id });
+  }
+
+  // --- clients ---
+  const clientRows = await db
+    .insert(s.client)
+    .values(["Lumen Coffee", "Northwind", "Kestrel Labs", "Himal Tea Co."].map((name) => ({ workspaceId: W, name })))
+    .returning();
+  const C = Object.fromEntries(clientRows.map((c) => [c.name, c.id]));
+
+  // --- task statuses ---
+  const statusRows = await db
+    .insert(s.status)
+    .values([
+      { workspaceId: W, name: "Backlog", order: 0 },
+      { workspaceId: W, name: "To do", order: 1 },
+      { workspaceId: W, name: "In progress", order: 2 },
+      { workspaceId: W, name: "In review", order: 3 },
+      { workspaceId: W, name: "Done", order: 4, isDone: true },
+    ])
+    .returning();
+  const ST = Object.fromEntries(statusRows.map((r) => [r.name, r.id]));
+
+  // --- projects: 5 running ($152,500 of client work) + 3 finished this year ---
+  type StageSpec = [name: string, owner: string, status: "todo" | "in_progress" | "done" | "blocked", note?: string];
+  const projects: {
+    name: string;
+    client: string | null;
+    lead: string;
+    value: number | null;
+    state: "on_track" | "at_risk" | "critical" | "done";
+    due: Date;
+    tasks: number;
+    done: number;
+    members: string[];
+    stages: StageSpec[];
+    completedAt?: Date;
+  }[] = [
+    {
+      name: "Website rebuild",
+      client: "Lumen Coffee",
+      lead: "priya",
+      value: 42_000,
+      state: "on_track",
+      due: at(43),
+      tasks: 25,
+      done: 17,
+      members: ["priya", "rina", "rohan", "sam"],
+      stages: [
+        ["Discovery", "priya", "done"],
+        ["Content plan", "maya", "done"],
+        ["Design sign-off", "rina", "in_progress", "Waiting on client"],
+        ["Build", "sam", "todo"],
+        ["Launch", "priya", "todo"],
+      ],
+    },
+    {
+      name: "Mobile app v2",
+      client: "Northwind",
+      lead: "arjun",
+      value: 65_000,
+      state: "critical",
+      due: at(-4),
+      tasks: 32,
+      done: 13,
+      members: ["arjun", "sam", "bikash", "rina"],
+      stages: [
+        ["Discovery", "arjun", "done"],
+        ["UX flows", "rina", "done"],
+        ["UI design", "rina", "done"],
+        ["Beta build & QA", "sam", "blocked", "Blocked by BUG-142"],
+        ["Store submission", "arjun", "todo"],
+        ["Launch", "arjun", "todo"],
+      ],
+    },
+    {
+      name: "Brand sprint",
+      client: "Kestrel Labs",
+      lead: "rina",
+      value: 18_500,
+      state: "on_track",
+      due: at(21),
+      tasks: 20,
+      done: 17,
+      members: ["rina", "priya", "rohan"],
+      stages: [
+        ["Kick-off", "rina", "done"],
+        ["Research", "rina", "done"],
+        ["Concepts", "rohan", "done"],
+        ["Refinement", "rina", "done"],
+        ["Final deck", "priya", "in_progress", "Due Friday"],
+      ],
+    },
+    {
+      name: "Shop migration",
+      client: "Himal Tea Co.",
+      lead: "sam",
+      value: 27_000,
+      state: "at_risk",
+      due: at(64),
+      tasks: 27,
+      done: 6,
+      members: ["sam", "rohan", "bikash", "maya"],
+      stages: [
+        ["Audit", "sam", "done"],
+        ["Product data import", "rohan", "in_progress", "Started Monday"],
+        ["Theme build", "sam", "todo"],
+        ["Payments", "sam", "todo"],
+        ["QA", "bikash", "todo"],
+        ["Go live", "sam", "todo"],
+      ],
+    },
+    {
+      name: "कर्म थलो (internal)",
+      client: null,
+      lead: "anika",
+      value: null,
+      state: "on_track",
+      due: at(95),
+      tasks: 20,
+      done: 11,
+      members: ["anika", "sam", "priya", "bikash"],
+      stages: [
+        ["Foundation", "anika", "done"],
+        ["People & projects", "sam", "done"],
+        ["Calendar module", "sam", "in_progress", "In review"],
+        ["Chat & emergencies", "sam", "todo"],
+        ["QA & bugs", "bikash", "todo"],
+        ["Client portal", "priya", "todo"],
+        ["Polish", "anika", "todo"],
+      ],
+    },
+    ...(["Lumen Coffee", "Northwind", "Kestrel Labs"] as const).map((client, i) => ({
+      name: ["Brand refresh", "Landing page", "Pitch deck"][i]!,
+      client,
+      lead: ["priya", "arjun", "rina"][i]!,
+      value: [12_000, 9_500, 6_000][i]!,
+      state: "done" as const,
+      due: at(-200 + i * 60),
+      completedAt: at(-205 + i * 60),
+      tasks: 9,
+      done: 9,
+      members: ["priya", "rina"],
+      stages: [
+        ["Brief", "priya", "done"],
+        ["Make", "rina", "done"],
+        ["Deliver", "priya", "done"],
+      ] as StageSpec[],
+    })),
+  ];
+
+  const P: Record<string, string> = {};
+  const verbs = ["Draft", "Review", "Build", "Test", "Polish", "Sync on", "Write", "Design", "Fix", "Prepare"];
+  const nouns = [
+    "homepage",
+    "checkout",
+    "onboarding flow",
+    "style guide",
+    "API",
+    "product grid",
+    "copy",
+    "assets",
+    "release notes",
+    "analytics",
+    "icons",
+    "forms",
+  ];
+  let taskCount = 0;
+
+  for (const pr of projects) {
+    const [row] = await db
+      .insert(s.project)
+      .values({
+        workspaceId: W,
+        name: pr.name,
+        clientId: pr.client ? C[pr.client] : null,
+        leadId: U[pr.lead],
+        valueCents: pr.value != null ? pr.value * 100 : null,
+        state: pr.state,
+        startDate: at(-90),
+        dueDate: pr.due,
+        completedAt: pr.completedAt ?? null,
+      })
+      .returning({ id: s.project.id });
+    const pid = row!.id;
+    P[pr.name] = pid;
+    await db.insert(s.projectMember).values(pr.members.map((m) => ({ projectId: pid, userId: U[m]! })));
+    await db
+      .insert(s.projectStage)
+      .values(
+        pr.stages.map(([name, owner, status, note], order) => ({
+          workspaceId: W,
+          projectId: pid,
+          name,
+          order,
+          ownerId: U[owner],
+          status,
+          note,
+        })),
+      );
+    // Tasks: `done` of them finished, the rest spread across open statuses, due in the coming weeks.
+    const openStatuses = [ST["To do"], ST["In progress"], ST["In review"], ST["Backlog"]];
+    await db.insert(s.task).values(
+      Array.from({ length: pr.tasks }, (_, i) => {
+        const done = i < pr.done;
+        const assignee = pr.members[i % pr.members.length]!;
+        return {
+          workspaceId: W,
+          projectId: pid,
+          statusId: done ? ST["Done"]! : openStatuses[i % openStatuses.length]!,
+          title: `${verbs[(i * 3) % verbs.length]} ${nouns[(i * 7) % nouns.length]}`,
+          // Priya's personal "today" list is seeded below; keep generated open tasks off today.
+          assigneeId: U[assignee === "priya" && !done ? pr.members.find((m) => m !== "priya")! : assignee],
+          priority: (["high", "medium", "low"] as const)[i % 3],
+          dueAt: done ? at(-30 + i) : at(3 + (i % 20)),
+          position: i,
+        };
+      }),
+    );
+    taskCount += pr.tasks;
+  }
+
+  // Priya's tasks for today (one overdue). Each replaces one open generated task, so completion stays put.
+  const todays = [
+    ["Finalise homepage hero copy", "Website rebuild", "high", at(-1, 17)],
+    ["Fix checkout bug on Safari", "Mobile app v2", "high", at(0, 12)],
+    ["Prepare sprint backlog", "कर्म थलो (internal)", "medium", at(0, 14)],
+    ["Send revised quote to Kestrel", "Brand sprint", "medium", at(0, 17, 30)],
+  ] as const;
+  for (const [title, project, priority, dueAt] of todays) {
+    const [victim] = await pg`
+      select t.id from task t join status st on st.id = t.status_id
+      where t.project_id = ${P[project]!} and not st.is_done limit 1`;
+    await pg`delete from task where id = ${victim!.id}`;
+    await db
+      .insert(s.task)
+      .values({ workspaceId: W, projectId: P[project], statusId: ST["To do"]!, title, assigneeId: U.priya, priority, dueAt });
+  }
+  await db.insert(s.task).values({
+    workspaceId: W,
+    projectId: null,
+    statusId: ST["To do"]!,
+    title: "Review Rohan’s onboarding checklist",
+    assigneeId: U.priya,
+    priority: "low",
+    dueAt: at(0, 16),
+  });
+  taskCount += 1;
+
+  // --- bugs across all severities ---
+  const bugs = [
+    [142, "Card charged twice on retry", "critical", 1, "open", "Mobile app v2", "arjun", at(0, 18)],
+    [139, "Login fails after password reset", "critical", 1, "in_progress", "Mobile app v2", "sam", at(0, 20)],
+    [137, "Push notifications arrive twice", "high", 2, "open", "Mobile app v2", "sam", null],
+    [135, "Hero image blurry on retina", "high", 2, "in_progress", "Website rebuild", "rina", null],
+    [131, "Price filter ignores sale items", "high", 2, "open", "Shop migration", "sam", null],
+    [128, "Footer links wrong on blog", "medium", 3, "open", "Website rebuild", "rohan", null],
+    [126, "CSV export misses tea grades", "medium", 3, "open", "Shop migration", "rohan", null],
+    [121, "Typo on About page", "low", 4, "fixed", "Website rebuild", "rina", null],
+    [119, "Dark mode logo low contrast", "low", 4, "open", "Brand sprint", "rina", null],
+    [117, "Tooltip clipped on small screens", "medium", 3, "verified", "कर्म थलो (internal)", "sam", null],
+  ] as const;
+  for (const [number, title, severity, priority, status, project, assignee, fixBy] of bugs) {
+    await db.insert(s.bug).values({
+      workspaceId: W,
+      number,
+      title,
+      severity,
+      priority,
+      status,
+      projectId: P[project],
+      reporterId: U.bikash,
+      assigneeId: U[assignee],
+      environment: "Production · iOS 18 / Chrome 131",
+      steps: "1. Open the app\n2. Follow the flow\n3. Observe the problem",
+      expected: "Works once, as designed.",
+      actual: title + ".",
+      fixBy,
+    });
+  }
+
+  // --- client leads: 4 in each status. 555-01xx numbers are reserved fictional numbers. ---
+  const leadNames = [
+    ["Sita Adhikari", "Everest Bakery"],
+    ["Tom Becker", "Becker Bikes"],
+    ["Leela Pradhan", "Pradhan Textiles"],
+    ["Omar Haddad", "Cedar Grill"],
+    ["Nisha Basnet", "Basnet Dental"],
+    ["Grace Liu", "Paper Crane Books"],
+    ["Hari Bhandari", "Annapurna Treks"],
+    ["Ella Novak", "Novak Florals"],
+    ["Kiran Lama", "Lama Coffee Roasters"],
+    ["Dev Patel", "Patel Pharmacy"],
+    ["Ana Souza", "Souza Studio"],
+    ["Bina Rai", "Rai Handicrafts"],
+  ];
+  const leadStatuses = ["not_satisfied", "satisfied", "willing"] as const;
+  await db.insert(s.clientLead).values(
+    leadNames.map(([contactName, businessName], i) => ({
+      workspaceId: W,
+      contactName: contactName!,
+      businessName: businessName!,
+      phone: `+1 555 01${String(i + 10).padStart(2, "0")}`,
+      email: `${contactName!.split(" ")[0]!.toLowerCase()}@example.com`,
+      ownerId: U.maya,
+      followUpAt: at((i % 6) - 1, 10 + (i % 6)),
+      status: leadStatuses[i % 3]!,
+      source: ["Referral", "Website", "Instagram", "Event"][i % 4],
+      notes: "First call done. Follow up with a proposal.",
+    })),
+  );
+
+  // --- meetings this week ---
+  const meetings = [
+    ["Lumen Coffee – design review", "client", at(0, 11), 45, "Google Meet", ["priya", "rina"]],
+    ["Sprint planning", "internal", at(0, 14, 30), 60, "Studio room", ["priya", "sam", "arjun", "bikash"]],
+    ["Intro with Rohan (new hire)", "onboarding", at(0, 16), 30, "Studio room", ["priya", "rohan"]],
+    ["Northwind weekly", "client", at(1, 10), 30, "Google Meet", ["arjun", "sam"]],
+    ["Kestrel final deck", "client", at(2, 15), 60, "Google Meet", ["rina", "priya"]],
+    ["Retro", "internal", at(3, 16), 45, "Studio room", ["sam", "bikash", "arjun"]],
+  ] as const;
+  for (const [title, kind, startsAt, mins, location, who] of meetings) {
+    const [m] = await db
+      .insert(s.meeting)
+      .values({ workspaceId: W, title, kind, startsAt, endsAt: new Date(startsAt.getTime() + mins * 60_000), location })
+      .returning({ id: s.meeting.id });
+    await db.insert(s.meetingAttendee).values(who.map((k) => ({ meetingId: m!.id, userId: U[k]! })));
+  }
+
+  // --- one resolved incident with its timeline ---
+  const started = at(-12, 13, 5);
+  const iso = (mins: number) => new Date(started.getTime() + mins * 60_000).toISOString();
+  await db.insert(s.incident).values({
+    workspaceId: W,
+    title: "Lumen Coffee site down after DNS change",
+    severity: "sev1",
+    status: "resolved",
+    leadId: U.sam,
+    projectId: P["Website rebuild"],
+    clientId: C["Lumen Coffee"],
+    startedAt: started,
+    resolvedAt: new Date(started.getTime() + 52 * 60_000),
+    timeline: [
+      { at: iso(0), by: "Sam Maharjan", text: "Raised SEV-1: lumencoffee.com returns 502." },
+      { at: iso(3), by: "Priya Karki", text: "Seen. Telling the client." },
+      { at: iso(11), by: "Sam Maharjan", text: "Cause: A record points at old host. Reverting." },
+      { at: iso(24), by: "Sam Maharjan", text: "Mitigated: site loads again, propagation in progress." },
+      { at: iso(52), by: "Sam Maharjan", text: "Resolved. Post-mortem drafted." },
+    ],
+  });
+
+  // --- pinned announcement ---
+  await db.insert(s.announcement).values({
+    workspaceId: W,
+    authorId: U.anika,
+    title: "Welcome Rohan to the design team",
+    body: "Rohan starts on Lumen Coffee this week. Say hi in #design and add him to your standups.",
+    pinned: true,
+    kudos: 14,
+  });
+
+  // --- a pending invite, to try the invite flow ---
+  const token = randomBytes(24).toString("base64url");
+  await db.insert(s.invite).values({
+    workspaceId: W,
+    email: `newhire@${DOMAIN}`,
+    roleId: roles.member,
+    teamId: design!.id,
+    token,
+    invitedBy: U.anika,
+    expiresAt: new Date(now.getTime() + 7 * DAY),
+  });
+
+  console.log(
+    `✓ ${people.length} staff, ${clientRows.length} clients, ${projects.length} projects, ${taskCount} tasks, ${bugs.length} bugs, 12 leads`,
+  );
+  console.log(`✓ Sign in: priya@${DOMAIN} / ${PASSWORD} (any staff key works: anika, arjun, rina, sam, rohan, maya, bikash)`);
+  console.log(`✓ Try an invite: ${process.env.BETTER_AUTH_URL ?? "http://localhost:3000"}/invite/${token}`);
+}
+
+main()
+  .then(() => pg.end())
+  .catch(async (e) => {
+    console.error(e);
+    await pg.end();
+    process.exit(1);
+  });

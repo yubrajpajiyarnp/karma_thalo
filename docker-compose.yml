@@ -1,0 +1,33 @@
+name: karma-thalo
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: karma
+      POSTGRES_PASSWORD: karma
+      POSTGRES_DB: karma_thalo
+      TZ: UTC
+    ports: ["5433:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U karma -d karma_thalo"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  # S3-compatible storage. MinIO no longer publishes images, so dev uses RustFS
+  # (Apache-2.0, S3 API). Any S3 endpoint works: see S3_* in .env.example.
+  storage:
+    image: rustfs/rustfs:latest
+    environment:
+      RUSTFS_ACCESS_KEY: karma
+      RUSTFS_SECRET_KEY: karma-secret
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports: ["9000:9000", "9001:9001"]
+    volumes: [storagedata:/data]
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["1025:1025", "8025:8025"]
+  # realtime: added in Phase 5 (Socket.IO server for chat, presence, live boards)
+volumes:
+  pgdata:
+  storagedata:

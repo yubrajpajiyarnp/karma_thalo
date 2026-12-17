@@ -1,9 +1,7 @@
 import type { NextConfig } from "next";
 
+// cacheComponents is off on purpose: see DECISIONS.md #2.
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
   turbopack: {
     rules: {
       "*.css": {

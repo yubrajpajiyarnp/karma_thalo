@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orbit Studio – Client whiteboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F2EA;background-image:radial-gradient(#DCD5C4 1px,transparent 1px);background-size:20px 20px}
+a{color:#2B3A9E}a:hover{color:#1B1F4B}
+.h{font-family:'Space Grotesk',sans-serif}
+.st{position:absolute;width:150px;min-height:120px;padding:14px;box-sizing:border-box;font:600 21px/1.15 Caveat,cursive;color:#1B1F4B;border:2px solid #1B1F4B;border-radius:6px;box-shadow:4px 4px 0 #1B1F4B}
+.tool{width:44px;height:44px;border:0;border-radius:12px;background:transparent;font:600 11px Inter,sans-serif;color:#4D4A60;cursor:pointer}
+.menu{display:block;width:100%;text-align:left;border:0;background:transparent;padding:9px 12px;border-radius:8px;font:500 13px Inter,sans-serif;color:#1B1F4B;cursor:pointer}
+.cur{position:absolute;font:600 12px Inter,sans-serif;color:#fff;padding:3px 8px;border-radius:0 8px 8px 8px}
+</style>
+</helmet>
+<div style="min-height: 100vh; font-family: Inter, sans-serif; color: #1B1F4B; display: flex; flex-direction: column">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 24px; background: #fff; border-bottom: 2px solid #1B1F4B">
+<a href="Board.dc.html" style="font-size: 13px; color: #66637A; text-decoration: none">← Website rebuild</a>
+<h1 class="h" style="margin: 0; font-size: 24px; letter-spacing: -0.03em">Lumen Coffee · spring campaign board</h1>
+<span style="display: inline-flex; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #1B1F4B; color: #FFC233">Shared with client</span>
+<div style="flex-grow: 1"></div>
+<span style="font-size: 12px; color: #0E6B5C; font-weight: 600">● 4 here now</span>
+<button style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 2px solid #1B1F4B; background: #fff; font: 600 13px Inter, sans-serif; cursor: pointer">Templates</button>
+<button style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 0; background: {{accent}}; color: #fff; font: 600 13px Inter, sans-serif; cursor: pointer">Share</button>
+</header>
+<div style="flex: 1; overflow: auto; position: relative; background-color: #F6F2EA; background-image: radial-gradient(#D9D4C8 1.2px, transparent 1.2px); background-size: 22px 22px">
+<div style="position: relative; width: 1400px; height: 760px; margin: 0 auto">
+<div role="toolbar" aria-label="Whiteboard tools" style="position: absolute; left: 20px; top: 24px; background: #fff; border: 2px solid #1B1F4B; border-radius: 16px; padding: 6px; display: flex; flex-direction: column; gap: 2px; box-shadow: 4px 4px 0 #1B1F4B">
+<button class="tool" style="background: #1B1F4B; color: #fff">Select</button><button class="tool">Sticky</button><button class="tool">Shape</button><button class="tool">Arrow</button><button class="tool">Text</button><button class="tool">Pen</button><button class="tool">Image</button><button class="tool">Frame</button>
+</div>
+<div style="position: absolute; left: 110px; top: 30px; width: 700px; height: 470px; border: 2px solid #1B1F4B; border-radius: 22px; background: rgba(255,255,255,0.55)">
+<div class="h" style="position: absolute; top: -14px; left: 20px; background: #1B1F4B; color: #fff; font-size: 13px; font-weight: 600; padding: 4px 12px; border-radius: 8px">Frame 1 · Campaign ideas</div>
+</div>
+<div class="st" style="left: 140px; top: 70px; background: #FFC233; transform: rotate(-2deg)">Oat latte week with free refills</div>
+<div class="st" style="left: 310px; top: 64px; background: #FFE08A; transform: rotate(1.5deg)">Loyalty card goes digital</div>
+<div class="st" style="left: 480px; top: 74px; background: #FFC9B8; transform: rotate(-1deg)">Barista playlists on the site</div>
+<div class="st" style="left: 140px; top: 230px; background: #B9C3FF; transform: rotate(1deg)">Pre-order before you arrive</div>
+<div class="st" style="left: 310px; top: 236px; background: #BDEBE0; transform: rotate(-2deg); outline: 3px solid #D9480F; outline-offset: 3px">Spring menu landing page</div>
+<div class="st" style="left: 480px; top: 240px; background: #FFE08A; transform: rotate(2deg)">Student discount Tuesdays</div>
+<div style="position: absolute; left: 475px; top: 385px; width: 210px; background: #fff; border: 2px solid #1B1F4B; border-radius: 14px; padding: 6px; box-shadow: 5px 5px 0 #1B1F4B">
+<button class="menu" style="background: #FFF0E3; color: #2B3A9E; font-weight: 600">Create task from sticky</button>
+<button class="menu">Assign to…</button>
+<button class="menu">Link to project</button>
+<button class="menu">Vote (3)</button>
+</div>
+<div style="position: absolute; left: 650px; top: 120px; width: 130px; padding: 10px; background: #fff; border-radius: 12px; border: 2px solid #1B1F4B; font-size: 12px; line-height: 1.4; box-shadow: 3px 3px 0 #1B1F4B"><b>Maya:</b> love the playlists idea!</div>
+<div style="position: absolute; left: 860px; top: 30px; width: 520px; height: 470px; border: 2px dashed #9DA2C8; border-radius: 22px">
+<div class="h" style="position: absolute; top: -14px; left: 20px; background: #F6F2EA; color: #4D4A60; font-size: 13px; font-weight: 600; padding: 4px 12px; border-radius: 8px">Frame 2 · Ordering flow</div>
+</div>
+<svg aria-hidden="true" style="position: absolute; left: 860px; top: 30px" width="520" height="470"><defs><marker id="ah" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1B1F4B"></path></marker></defs><path d="M186 105 L214 105" stroke="#1B1F4B" stroke-width="2" fill="none" marker-end="url(#ah)"></path><path d="M406 105 L440 105 L440 198" stroke="#1B1F4B" stroke-width="2" fill="none" marker-end="url(#ah)"></path><path d="M356 230 L280 230 L280 259 L208 259" stroke="#1B1F4B" stroke-width="2" fill="none" marker-end="url(#ah)"></path></svg>
+<div style="position: absolute; left: 890px; top: 110px; width: 120px; padding: 14px; background: #fff; border: 2px solid #1B1F4B; border-radius: 14px; font-size: 13px; font-weight: 600; text-align: center">Pick drinks</div>
+<div style="position: absolute; left: 1080px; top: 110px; width: 150px; padding: 14px; background: #fff; border: 2px solid #1B1F4B; border-radius: 14px; font-size: 13px; font-weight: 600; text-align: center">Choose store and time</div>
+<div style="position: absolute; left: 1220px; top: 235px; width: 130px; padding: 14px; background: #1B1F4B; color: #FFC233; border-radius: 14px; font-size: 13px; font-weight: 600; text-align: center">Pay</div>
+<div style="position: absolute; left: 890px; top: 265px; width: 140px; padding: 14px; background: #FFC233; border-radius: 40px; font-size: 13px; font-weight: 600; text-align: center">Ready, pick up!</div>
+<div style="position: absolute; left: 900px; top: 380px; width: 420px; font: 600 22px Caveat, cursive; color: #D9480F">Arjun: skip sign-up for first order?</div>
+<div style="position: absolute; left: 600px; top: 330px"><svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path d="M1 1 L16 9 L9 11 L6 18 Z" fill="#E2492F" stroke="#fff" stroke-width="1.5"></path></svg><span class="cur" style="left: 14px; top: 16px; background: #C23A22; white-space: nowrap">Maya (client)</span></div>
+<div style="position: absolute; left: 1150px; top: 330px"><svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path d="M1 1 L16 9 L9 11 L6 18 Z" fill="#D9480F" stroke="#fff" stroke-width="1.5"></path></svg><span class="cur" style="left: 14px; top: 16px; background: #2B3A9E">Arjun</span></div>
+<div style="position: absolute; left: 110px; top: 540px; width: 1270px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; background: #fff; border: 2px solid #1B1F4B; border-radius: 16px; padding: 14px 18px; box-sizing: border-box">
+<span style="font-size: 13px; font-weight: 600">Linked to board:</span>
+<span style="font-size: 13px; padding: 6px 10px; border-radius: 10px; background: #F6F4EF">Spring menu landing page → <b>To do</b>, Rina J.</span>
+<span style="font-size: 13px; padding: 6px 10px; border-radius: 10px; background: #F6F4EF">Pre-order before you arrive → <b>In progress</b>, Arjun R.</span>
+<div style="flex-grow: 1"></div>
+<span style="font-size: 12px; color: #66637A">Autosaved · 100%</span>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#D9480F","options":["#D9480F","#0E7C6B","#E2492F","#1B1F4B"]},"$preview":{"width":1440,"height":840}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#D9480F' };
+  }
+}
+</script>
+</body>
+</html>

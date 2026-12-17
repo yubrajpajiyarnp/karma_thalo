@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orbit Studio – Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F2EA;background-image:radial-gradient(#DCD5C4 1px,transparent 1px);background-size:20px 20px}
+a{color:#2B3A9E}a:hover{color:#1B1F4B}
+.nav{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:#C8CBE6;text-decoration:none;font-size:14px}
+.nav:hover{background:#262B5E;color:#fff}
+.card{background:#fff;border:2px solid #1B1F4B;border-radius:20px;padding:20px;box-sizing:border-box;box-shadow:5px 5px 0 #1B1F4B}
+.chip{display:inline-flex;align-items:center;gap:6px;font:600 11px 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.03em;padding:3px 9px;border-radius:999px;border:1.5px solid #1B1F4B;white-space:nowrap}
+.av{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#1B1F4B;border:2px solid #1B1F4B;flex:none}
+.h{font-family:'Space Grotesk',sans-serif}
+.mono{font-family:'JetBrains Mono',monospace}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}
+.t th{text-align:left;font:600 11px 'JetBrains Mono',monospace;letter-spacing:.04em;color:#4D4A60;padding:10px 12px;border-bottom:2px solid #1B1F4B}
+.t td{padding:11px 12px;border-bottom:1px solid #E6E2D9;vertical-align:middle}
+.t tfoot td{border-bottom:0;border-top:2px solid #1B1F4B}
+.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; font-family: Inter, sans-serif; color: #1B1F4B">
+<nav aria-label="Main" style="flex: 1 1 232px; max-width: 100%; background: #1B1F4B; padding: 20px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 4px 8px 16px">
+<svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="6" fill="#FFC233"></circle><ellipse cx="14" cy="14" rx="12.5" ry="5" fill="none" stroke="#FFC233" stroke-width="1.6" transform="rotate(-25 14 14)"></ellipse></svg>
+<span class="h" style="color: #fff; font-size: 22px; letter-spacing: -0.02em; font-weight: 700; letter-spacing: -0.02em">Orbit Studio</span>
+</div>
+<button style="display: flex; align-items: center; justify-content: space-between; background: #262B5E; border: 0; color: #fff; border-radius: 12px; padding: 10px 12px; font: 500 13px Inter, sans-serif; margin-bottom: 14px; cursor: pointer">Your Studio workspace <span style="color: #9DA2C8">▾</span></button>
+<a class="nav" href="#" style="background: #FFC233; color: #1B1F4B; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 3px; background: #1B1F4B"></span>Home</a>
+<a class="nav" href="#"><span style="width: 8px; height: 8px; border-radius: 3px; background: #FFC233"></span>My Work</a>
+<a class="nav" href="#"><span style="width: 8px; height: 8px; border-radius: 3px; background: #FFC233"></span>Inbox<span class="chip" style="margin-left: auto; background: #FFC233; color: #1B1F4B; padding: 1px 8px">6</span></a>
+<a class="nav" href="Calendar.dc.html"><span style="width: 8px; height: 8px; border-radius: 3px; background: #FFC233"></span>Calendar</a>
+<a class="nav" href="Board.dc.html"><span style="width: 8px; height: 8px; border-radius: 3px; background: #FFC233"></span>Projects</a>
+<a class="nav" href="Client.dc.html"><span style="width: 8px; height: 8px; border-radius: 3px; background: #FFC233"></span>Clients</a>
+<a class="nav" href="Whiteboard.dc.html"><span style="width: 8px; height: 8px; border-radius: 3px; background: #FFC233"></span>Whiteboards</a>
+<a class="nav" href="#"><span style="width: 8px; height: 8px; border-radius: 3px; background: #FFC233"></span>Ideas</a>
+<a class="nav" href="Chat.dc.html"><span style="width: 8px; height: 8px; border-radius: 3px; background: #FFC233"></span>Team chat<span class="chip" style="margin-left: auto; background: #A1122F; color: #fff; border-color: #A1122F; padding: 1px 7px">SOS</span></a>
+<a class="nav" href="#"><span style="width: 8px; height: 8px; border-radius: 3px; background: #FFC233"></span>QA &amp; Testing</a>
+<a class="nav" href="Bugs.dc.html"><span style="width: 8px; height: 8px; border-radius: 3px; background: #FF9F6B"></span>Bugs<span class="chip" style="margin-left: auto; background: #A1122F; color: #fff; border-color: #A1122F; padding: 1px 7px">2 critical</span></a>
+<a class="nav" href="#"><span style="width: 8px; height: 8px; border-radius: 3px; background: #FFC233"></span>Reports</a>
+<a class="nav" href="#"><span style="width: 8px; height: 8px; border-radius: 3px; background: #FFC233"></span>Settings</a>
+<div style="flex-grow: 1; min-height: 24px"></div>
+<div style="background: #262B5E; border-radius: 14px; padding: 14px; color: #C8CBE6; font-size: 13px; line-height: 1.45">
+<div style="color: #fff; font-weight: 600; margin-bottom: 4px">New teammate?</div>
+Invite them, pick a role, done in a minute.
+<button style="margin-top: 10px; width: 100%; min-height: 40px; border: 2px solid #1B1F4B; border-radius: 12px; background: {{accent}}; color: #fff; box-shadow: 3px 3px 0 #1B1F4B; font: 600 13px Inter, sans-serif; cursor: pointer">+ Invite people</button>
+</div>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 22px 32px 44px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<button style="flex: 1 1 280px; max-width: 520px; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; background: #fff; border: 2px solid #1B1F4B; border-radius: 12px; color: #4D4A60; font: 14px Inter, sans-serif; cursor: pointer; text-align: left">Search or jump to anything…<span class="mono" style="margin-left: auto; font-size: 11px; border: 1.5px solid #1B1F4B; border-radius: 6px; padding: 2px 6px">⌘K</span></button>
+<div style="flex-grow: 1"></div>
+<button aria-label="Notifications" style="width: 44px; height: 44px; border-radius: 12px; border: 2px solid #1B1F4B; background: #fff; position: relative; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B1F4B" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg><span style="position: absolute; top: 8px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: #E2492F; border: 1.5px solid #1B1F4B"></span></button>
+<a href="Chat.dc.html" style="min-height: 44px; padding: 0 16px; border: 2px solid #1B1F4B; border-radius: 12px; background: #A1122F; color: #fff; font: 600 14px Inter, sans-serif; text-decoration: none; display: inline-flex; align-items: center; box-sizing: border-box; box-shadow: 3px 3px 0 #1B1F4B">Raise emergency</a>
+<button style="min-height: 44px; padding: 0 18px; border: 2px solid #1B1F4B; border-radius: 12px; background: #1B1F4B; color: #fff; font: 600 14px Inter, sans-serif; cursor: pointer; box-shadow: 3px 3px 0 {{accent}}">+ Create</button>
+<div data-picture-slot style="width: 44px; height: 44px; border-radius: 50%; border: 2px solid #1B1F4B; background: #FFC233; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center; overflow: hidden">Priya</div>
+</div>
+<section aria-label="Critical items" style="background: #A1122F; color: #fff; border: 2px solid #1B1F4B; border-radius: 20px; box-shadow: 5px 5px 0 #1B1F4B; padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center">
+<div style="flex: 1 1 260px">
+<div class="mono" style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em">CRITICAL · ASSIGNED TO YOUR TEAM</div>
+<div class="h" style="font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px">3 critical items need attention today</div>
+</div>
+<div style="flex: 2 1 480px; display: flex; flex-wrap: wrap; gap: 8px">
+<a href="Bugs.dc.html" style="color: #1B1F4B; background: #fff; border: 1.5px solid #1B1F4B; border-radius: 12px; padding: 8px 12px; font-size: 13px; font-weight: 600; text-decoration: none">BUG-142 · Card charged twice · <span class="mono" style="font-size: 11px">ARJUN · FIX BY 18:00</span></a>
+<a href="Bugs.dc.html" style="color: #1B1F4B; background: #fff; border: 1.5px solid #1B1F4B; border-radius: 12px; padding: 8px 12px; font-size: 13px; font-weight: 600; text-decoration: none">BUG-139 · Login fails · <span class="mono" style="font-size: 11px">SAM · TODAY</span></a>
+<a href="Board.dc.html" style="color: #1B1F4B; background: #FFE08A; border: 1.5px solid #1B1F4B; border-radius: 12px; padding: 8px 12px; font-size: 13px; font-weight: 600; text-decoration: none">Northwind app v2 · beta 4 days late · <span class="mono" style="font-size: 11px">PRIYA</span></a>
+</div>
+</section>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; justify-content: space-between">
+<div>
+<div class="mono" style="font-size: 11px; color: #4D4A60; font-weight: 600; letter-spacing: 0.05em">THURSDAY, 17 DECEMBER</div>
+<h1 class="h" style="margin: 6px 0 6px; font-size: 52px; letter-spacing: -0.045em; line-height: 1">Good morning, Priya<span style="color: {{accent}}">.</span></h1>
+<p style="margin: 0; color: #4D4A60; font-size: 15px">Here's the whole studio at a glance: projects, money in motion, and what's on fire.</p>
+</div>
+<span class="chip" style="background: #FFC233; color: #1B1F4B; font-size: 12px; padding: 6px 12px">12-day on-time streak</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px">
+<div class="card" style="padding: 16px 18px"><div class="mono" style="font-size: 11px; color: #4D4A60; letter-spacing: 0.04em">TOTAL PROJECTS</div><div class="h" style="font-size: 40px; font-weight: 700; margin-top: 2px">8</div><div style="font-size: 12px; color: #4D4A60">3 completed this year</div></div>
+<div class="card" style="padding: 16px 18px"><div class="mono" style="font-size: 11px; color: #4D4A60; letter-spacing: 0.04em">RUNNING NOW</div><div class="h" style="font-size: 40px; font-weight: 700; margin-top: 2px">5</div><div style="font-size: 12px; color: #0E6B5C; font-weight: 600">3 on track · 1 at risk</div></div>
+<div class="card" style="padding: 16px 18px; background: #FFE4DD"><div class="mono" style="font-size: 11px; color: #7A2412; letter-spacing: 0.04em">CRITICAL</div><div class="h" style="font-size: 40px; font-weight: 700; margin-top: 2px; color: #9A2E17">3</div><div style="font-size: 12px; color: #7A2412; font-weight: 600">2 bugs · 1 project</div></div>
+<div class="card" style="padding: 16px 18px; background: #1B1F4B; color: #fff"><div class="mono" style="font-size: 11px; color: #FFC233; letter-spacing: 0.04em">TOTAL PROJECT VALUE</div><div class="h" style="font-size: 40px; font-weight: 700; margin-top: 2px">$152.5k</div><div style="font-size: 12px; color: #C8CBE6">across running projects</div></div>
+<div class="card" style="padding: 16px 18px; background: {{accent}}; color: #fff"><div class="mono" style="font-size: 11px; letter-spacing: 0.04em">AVG COMPLETION</div><div class="h" style="font-size: 40px; font-weight: 700; margin-top: 2px">54%</div><div style="height: 8px; border-radius: 99px; background: rgba(255,255,255,0.3); margin-top: 6px"><div style="height: 8px; width: 54%; border-radius: 99px; background: #FFC233"></div></div></div>
+</div>
+<section class="card" style="padding: 18px 20px">
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; flex-wrap: wrap; gap: 8px"><h2 class="h" style="margin: 0; font-size: 24px; letter-spacing: -0.02em">Running projects</h2><a href="Board.dc.html" style="font-size: 13px; font-weight: 600">All projects →</a></div>
+<div style="overflow-x: auto">
+<table class="t" style="min-width: 1000px">
+<thead><tr><th scope="col" style="width: 18%">PROJECT</th><th scope="col" style="width: 12%">LEAD</th><th scope="col" style="width: 10%">VALUE</th><th scope="col" style="width: 16%">COMPLETION</th><th scope="col" style="width: 24%">CURRENT STEP · OWNER</th><th scope="col" style="width: 11%">STATE</th><th scope="col" style="width: 9%">DUE</th></tr></thead>
+<tbody>
+<tr><td><div style="font-weight: 600">Website rebuild</div><div style="font-size: 12px; color: #4D4A60">Lumen Coffee</div></td><td><div style="display: flex; align-items: center; gap: 8px"><div data-picture-slot style="width: 32px; height: 32px; border-radius: 50%; border: 2px solid #1B1F4B; background: #FFC233; font-size: 9px; display: flex; align-items: center; justify-content: center; overflow: hidden; flex: none">Photo</div><span style="font-size: 13px">Priya K.</span></div></td><td><span class="mono" style="font-weight: 600">$42,000</span></td><td><div style="display: flex; align-items: center; gap: 8px"><div style="flex: 1; height: 10px; border-radius: 99px; border: 1.5px solid #1B1F4B; background: #F6F2EA"><div style="width: 68%; height: 10px; border-radius: 99px; background: #1B1F4B"></div></div><span class="mono" style="font-size: 12px; font-weight: 600">68%</span></div></td><td><div style="display: flex; align-items: center; gap: 10px"><div data-picture-slot style="width: 34px; height: 34px; border-radius: 50%; border: 2px solid #1B1F4B; background: #FFC9B8; font-size: 9px; display: flex; align-items: center; justify-content: center; overflow: hidden; flex: none">Photo</div><div style="min-width: 0"><div style="font-size: 13px; font-weight: 600">Design sign-off <span class="mono" style="font-size: 10px; color: #4D4A60">STEP 3/5</span></div><div style="font-size: 12px; color: #4D4A60">Rina J. · Waiting on client</div></div></div></td><td><span class="chip" style="background: #DCEFE9">On track</span></td><td><span class="mono" style="font-size: 12px">30 JAN</span></td></tr>
+<tr style="background: #FFF1EC"><td><div style="font-weight: 600">Mobile app v2</div><div style="font-size: 12px; color: #4D4A60">Northwind</div></td><td><div style="display: flex; align-items: center; gap: 8px"><div data-picture-slot style="width: 32px; height: 32px; border-radius: 50%; border: 2px solid #1B1F4B; background: #B9C3FF; font-size: 9px; display: flex; align-items: center; justify-content: center; overflow: hidden; flex: none">Photo</div><span style="font-size: 13px">Arjun R.</span></div></td><td><span class="mono" style="font-weight: 600">$65,000</span></td><td><div style="display: flex; align-items: center; gap: 8px"><div style="flex: 1; height: 10px; border-radius: 99px; border: 1.5px solid #1B1F4B; background: #F6F2EA"><div style="width: 41%; height: 10px; border-radius: 99px; background: #A1122F"></div></div><span class="mono" style="font-size: 12px; font-weight: 600">41%</span></div></td><td><div style="display: flex; align-items: center; gap: 10px"><div data-picture-slot style="width: 34px; height: 34px; border-radius: 50%; border: 2px solid #1B1F4B; background: #BDEBE0; font-size: 9px; display: flex; align-items: center; justify-content: center; overflow: hidden; flex: none">Photo</div><div style="min-width: 0"><div style="font-size: 13px; font-weight: 600">Beta build &amp; QA <span class="mono" style="font-size: 10px; color: #4D4A60">STEP 4/6</span></div><div style="font-size: 12px; color: #4D4A60">Sam M. · Blocked by BUG-142</div></div></div></td><td><span class="chip" style="background: #A1122F; color: #fff">Critical</span></td><td><span class="mono" style="font-size: 12px; color: #9A2E17; font-weight: 600">4 DAYS LATE</span></td></tr>
+<tr><td><div style="font-weight: 600">Brand sprint</div><div style="font-size: 12px; color: #4D4A60">Kestrel Labs</div></td><td><div style="display: flex; align-items: center; gap: 8px"><div data-picture-slot style="width: 32px; height: 32px; border-radius: 50%; border: 2px solid #1B1F4B; background: #FFC9B8; font-size: 9px; display: flex; align-items: center; justify-content: center; overflow: hidden; flex: none">Photo</div><span style="font-size: 13px">Rina J.</span></div></td><td><span class="mono" style="font-weight: 600">$18,500</span></td><td><div style="display: flex; align-items: center; gap: 8px"><div style="flex: 1; height: 10px; border-radius: 99px; border: 1.5px solid #1B1F4B; background: #F6F2EA"><div style="width: 85%; height: 10px; border-radius: 99px; background: #1B1F4B"></div></div><span class="mono" style="font-size: 12px; font-weight: 600">85%</span></div></td><td><div style="display: flex; align-items: center; gap: 10px"><div data-picture-slot style="width: 34px; height: 34px; border-radius: 50%; border: 2px solid #1B1F4B; background: #FFC233; font-size: 9px; display: flex; align-items: center; justify-content: center; overflow: hidden; flex: none">Photo</div><div style="min-width: 0"><div style="font-size: 13px; font-weight: 600">Final deck <span class="mono" style="font-size: 10px; color: #4D4A60">STEP 5/5</span></div><div style="font-size: 12px; color: #4D4A60">Priya K. · Due Friday</div></div></div></td><td><span class="chip" style="background: #DCEFE9">On track</span></td><td><span class="mono" style="font-size: 12px">8 JAN</span></td></tr>
+<tr><td><div style="font-weight: 600">Shop migration</div><div style="font-size: 12px; color: #4D4A60">Himal Tea Co.</div></td><td><div style="display: flex; align-items: center; gap: 8px"><div data-picture-slot style="width: 32px; height: 32px; border-radius: 50%; border: 2px solid #1B1F4B; background: #BDEBE0; font-size: 9px; display: flex; align-items: center; justify-content: center; overflow: hidden; flex: none">Photo</div><span style="font-size: 13px">Sam M.</span></div></td><td><span class="mono" style="font-weight: 600">$27,000</span></td><td><div style="display: flex; align-items: center; gap: 8px"><div style="flex: 1; height: 10px; border-radius: 99px; border: 1.5px solid #1B1F4B; background: #F6F2EA"><div style="width: 22%; height: 10px; border-radius: 99px; background: #E2A400"></div></div><span class="mono" style="font-size: 12px; font-weight: 600">22%</span></div></td><td><div style="display: flex; align-items: center; gap: 10px"><div data-picture-slot style="width: 34px; height: 34px; border-radius: 50%; border: 2px solid #1B1F4B; background: #FFE08A; font-size: 9px; display: flex; align-items: center; justify-content: center; overflow: hidden; flex: none">Photo</div><div style="min-width: 0"><div style="font-size: 13px; font-weight: 600">Product data import <span class="mono" style="font-size: 10px; color: #4D4A60">STEP 2/6</span></div><div style="font-size: 12px; color: #4D4A60">Rohan T. · Started Monday</div></div></div></td><td><span class="chip" style="background: #FFE08A">At risk</span></td><td><span class="mono" style="font-size: 12px">20 FEB</span></td></tr>
+<tr><td><div style="font-weight: 600">Orbit Studio (internal)</div><div style="font-size: 12px; color: #4D4A60">Your Studio</div></td><td><div style="display: flex; align-items: center; gap: 8px"><div data-picture-slot style="width: 32px; height: 32px; border-radius: 50%; border: 2px solid #1B1F4B; background: #FFE08A; font-size: 9px; display: flex; align-items: center; justify-content: center; overflow: hidden; flex: none">Photo</div><span style="font-size: 13px">Anika S.</span></div></td><td><span class="mono" style="font-weight: 600; color: #4D4A60">Internal</span></td><td><div style="display: flex; align-items: center; gap: 8px"><div style="flex: 1; height: 10px; border-radius: 99px; border: 1.5px solid #1B1F4B; background: #F6F2EA"><div style="width: 55%; height: 10px; border-radius: 99px; background: #1B1F4B"></div></div><span class="mono" style="font-size: 12px; font-weight: 600">55%</span></div></td><td><div style="display: flex; align-items: center; gap: 10px"><div data-picture-slot style="width: 34px; height: 34px; border-radius: 50%; border: 2px solid #1B1F4B; background: #BDEBE0; font-size: 9px; display: flex; align-items: center; justify-content: center; overflow: hidden; flex: none">Photo</div><div style="min-width: 0"><div style="font-size: 13px; font-weight: 600">Calendar module <span class="mono" style="font-size: 10px; color: #4D4A60">STEP 3/7</span></div><div style="font-size: 12px; color: #4D4A60">Sam M. · In review</div></div></div></td><td><span class="chip" style="background: #DCEFE9">On track</span></td><td><span class="mono" style="font-size: 12px">MAR</span></td></tr>
+</tbody>
+<tfoot><tr><td><span style="font-weight: 700">5 running</span></td><td><br></td><td><span class="mono" style="font-weight: 700">$152,500</span></td><td><span class="mono" style="font-size: 12px; font-weight: 700">54% AVG</span></td><td><span class="mono" style="font-size: 12px; font-weight: 600">1 BLOCKED</span></td><td><span class="mono" style="font-size: 12px; font-weight: 600">1 CRITICAL</span></td><td><br></td></tr></tfoot>
+</table>
+</div>
+</section>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<section class="card" style="flex: 2 1 460px; min-width: 0">
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px"><h2 class="h" style="margin: 0; font-size: 22px; letter-spacing: -0.02em">My tasks today</h2><a href="#" style="font-size: 13px; font-weight: 600">Open My Work →</a></div>
+<sc-for list="{{tasks}}" as="t" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid #E6E2D9; flex-wrap: wrap">
+<input type="checkbox" aria-label="Mark done" style="width: 18px; height: 18px; accent-color: #D9480F; margin: 0">
+<span style="flex: 1 1 200px; font-size: 14px; font-weight: 500">{{t.title}}</span>
+<span class="chip" style="background: #FFF0E3; color: #2B3A9E">{{t.project}}</span>
+<span class="chip" style="background: {{t.pbg}}; color: {{t.pfg}}">{{t.priority}}</span>
+<span class="mono" style="font-size: 11px; color: {{t.dueColor}}; font-weight: 600; width: 72px; text-align: right">{{t.due}}</span>
+</div>
+</sc-for>
+</section>
+<section class="card" style="flex: 1 1 300px; min-width: 0">
+<h2 class="h" style="margin: 0 0 12px; font-size: 22px; letter-spacing: -0.02em">Today's meetings</h2>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; gap: 12px; padding: 12px; border-radius: 14px; background: #F6F2EA; border: 1.5px solid #1B1F4B"><div class="h" style="font-weight: 700; width: 52px">11:00</div><div style="flex: 1"><div style="font-weight: 600; font-size: 14px">Lumen Coffee – design review</div><div style="font-size: 12px; color: #4D4A60; margin-top: 2px">Client · 45 min · Google Meet</div></div></div>
+<div style="display: flex; gap: 12px; padding: 12px; border-radius: 14px; background: #F6F2EA; border: 1.5px solid #1B1F4B"><div class="h" style="font-weight: 700; width: 52px">14:30</div><div style="flex: 1"><div style="font-weight: 600; font-size: 14px">Sprint planning</div><div style="font-size: 12px; color: #4D4A60; margin-top: 2px">Internal · 1 h · Studio room</div></div></div>
+<div style="display: flex; gap: 12px; padding: 12px; border-radius: 14px; background: #F6F2EA; border: 1.5px solid #1B1F4B"><div class="h" style="font-weight: 700; width: 52px">16:00</div><div style="flex: 1"><div style="font-weight: 600; font-size: 14px">Intro with Rohan (new hire)</div><div style="font-size: 12px; color: #4D4A60; margin-top: 2px">Onboarding · 30 min</div></div></div>
+</div>
+</section>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<section class="card" style="flex: 2 1 460px; min-width: 0">
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px"><h2 class="h" style="margin: 0; font-size: 22px; letter-spacing: -0.02em">Team today</h2><span class="mono" style="font-size: 11px; color: #4D4A60">4 IN · 1 IN A MEETING · 1 ON LEAVE</span></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 14px">
+<div style="text-align: center"><div data-picture-slot style="width: 72px; height: 72px; margin: 0 auto; border-radius: 50%; border: 2px solid #1B1F4B; background: #FFC233; font-size: 11px; display: flex; align-items: center; justify-content: center; overflow: hidden">Photo</div><div style="font-size: 13px; font-weight: 600; margin-top: 8px">Priya K.</div><div class="mono" style="font-size: 10px; color: #0E6B5C">● ONLINE</div></div>
+<div style="text-align: center"><div data-picture-slot style="width: 72px; height: 72px; margin: 0 auto; border-radius: 50%; border: 2px solid #1B1F4B; background: #B9C3FF; font-size: 11px; display: flex; align-items: center; justify-content: center; overflow: hidden">Photo</div><div style="font-size: 13px; font-weight: 600; margin-top: 8px">Arjun R.</div><div class="mono" style="font-size: 10px; color: #2B3A9E">● IN A MEETING</div></div>
+<div style="text-align: center"><div data-picture-slot style="width: 72px; height: 72px; margin: 0 auto; border-radius: 50%; border: 2px solid #1B1F4B; background: #FFC9B8; font-size: 11px; display: flex; align-items: center; justify-content: center; overflow: hidden">Photo</div><div style="font-size: 13px; font-weight: 600; margin-top: 8px">Rina J.</div><div class="mono" style="font-size: 10px; color: #9A2E17">● ON LEAVE</div></div>
+<div style="text-align: center"><div data-picture-slot style="width: 72px; height: 72px; margin: 0 auto; border-radius: 50%; border: 2px solid #1B1F4B; background: #BDEBE0; font-size: 11px; display: flex; align-items: center; justify-content: center; overflow: hidden">Photo</div><div style="font-size: 13px; font-weight: 600; margin-top: 8px">Sam M.</div><div class="mono" style="font-size: 10px; color: #0E6B5C">● ONLINE</div></div>
+<div style="text-align: center"><div data-picture-slot style="width: 72px; height: 72px; margin: 0 auto; border-radius: 50%; border: 2px solid #1B1F4B; background: #FFE08A; font-size: 11px; display: flex; align-items: center; justify-content: center; overflow: hidden">Photo</div><div style="font-size: 13px; font-weight: 600; margin-top: 8px">Anika S.</div><div class="mono" style="font-size: 10px; color: #0E6B5C">● ONLINE</div></div>
+<div style="text-align: center"><div data-picture-slot style="width: 72px; height: 72px; margin: 0 auto; border-radius: 50%; border: 2px dashed #1B1F4B; background: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; overflow: hidden">Photo</div><div style="font-size: 13px; font-weight: 600; margin-top: 8px">Rohan T.</div><div class="mono" style="font-size: 10px; color: #4D4A60">NEW · DAY 2</div></div>
+</div>
+</section>
+<section class="card" style="flex: 1 1 300px; min-width: 0; background: #1B1F4B; color: #fff">
+<span class="chip" style="background: #FFC233; color: #1B1F4B">Announcement</span>
+<h2 class="h" style="margin: 10px 0 6px; font-size: 22px; letter-spacing: -0.02em">Welcome Rohan to the design team</h2>
+<p style="margin: 0; font-size: 13px; color: #C8CBE6; line-height: 1.5">Rohan starts on Lumen Coffee this week. Say hi in #design and add him to your standups.</p>
+<div style="display: flex; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap"><button style="min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1.5px solid #FFC233; background: transparent; color: #FFC233; font: 600 12px Inter, sans-serif; cursor: pointer">High five · 14</button><span style="font-size: 12px; color: #9DA2C8">Posted by Anika, Admin</span></div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#D9480F","options":["#D9480F","#0E7C6B","#E2492F","#1B1F4B"]},"$preview":{"width":1440,"height":1720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const P = { High: ['#FFE4DD', '#B23A20'], Med: ['#FFF3C9', '#7A5A00'], Low: ['#E4F4EF', '#0E6B5C'] };
+    const t = (title, project, priority, due, late) => ({ title, project, priority, due, pbg: P[priority][0], pfg: P[priority][1], dueColor: late ? '#C23A22' : '#66637A' });
+    return {
+      accent: this.props.accent ?? '#D9480F',
+      tasks: [
+        t('Finalise homepage hero copy', 'Lumen Coffee', 'High', 'Overdue', true),
+        t('Fix checkout bug on Safari', 'Northwind App', 'High', '12:00', false),
+        t('Prepare sprint 14 backlog', 'Internal', 'Med', '14:00', false),
+        t('Review Rohan\u2019s onboarding checklist', 'People', 'Low', '16:00', false),
+        t('Send revised quote to Kestrel', 'Kestrel Labs', 'Med', 'Today', false)
+      ],
+      projects: [
+        { name: 'Website rebuild', client: 'Lumen Coffee', health: 'On track', bg: '#E4F4EF', fg: '#0E6B5C', pct: '68%', next: 'Design sign-off' },
+        { name: 'Mobile app v2', client: 'Northwind', health: 'At risk', bg: '#FFF3C9', fg: '#7A5A00', pct: '41%', next: 'Beta build' },
+        { name: 'Brand sprint', client: 'Kestrel Labs', health: 'On track', bg: '#E4F4EF', fg: '#0E6B5C', pct: '85%', next: 'Final deck' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

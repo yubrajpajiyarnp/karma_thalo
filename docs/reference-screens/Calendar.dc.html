@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orbit Studio – Team calendar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F2EA;background-image:radial-gradient(#DCD5C4 1px,transparent 1px);background-size:20px 20px}
+a{color:#2B3A9E}a:hover{color:#1B1F4B}
+.h{font-family:'Space Grotesk',sans-serif}
+.mono{font-family:'JetBrains Mono',monospace}
+.card{background:#fff;border:2px solid #1B1F4B;border-radius:20px;padding:20px;box-sizing:border-box;box-shadow:5px 5px 0 #1B1F4B}
+.seg{min-height:36px;padding:0 14px;border:0;background:transparent;border-radius:9px;font:500 13px Inter,sans-serif;color:#4D4A60;cursor:pointer}
+.ev{border-radius:9px;padding:6px 8px;font-size:12px;font-weight:600;line-height:1.3;border:1.5px solid #1B1F4B}
+.lay{display:flex;align-items:center;gap:10px;font-size:14px;padding:6px 0}
+.av{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#1B1F4B;flex:none;border:2px solid #1B1F4B}
+.fl{display:block;font:600 11px 'JetBrains Mono',monospace;color:#4D4A60;margin:0 0 5px;letter-spacing:.04em}
+.in{width:100%;box-sizing:border-box;min-height:42px;border:2px solid #1B1F4B;border-radius:12px;padding:0 12px;font:14px Inter,sans-serif;background:#fff;color:#1B1F4B}
+.chip{display:inline-flex;align-items:center;font:600 11px 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.03em;padding:3px 8px;border-radius:999px;border:1.5px solid #1B1F4B;white-space:nowrap}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}
+.t th{text-align:left;font:600 11px 'JetBrains Mono',monospace;color:#4D4A60;padding:10px;border-bottom:2px solid #1B1F4B}
+.t td{padding:10px;border-bottom:1px solid #E6E2D9}
+.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; font-family: Inter, sans-serif; color: #1B1F4B">
+<aside style="flex: 1 1 250px; max-width: 100%; padding: 24px 22px; box-sizing: border-box; border-right: 2px solid #1B1F4B; background: #FBFAF7; display: flex; flex-direction: column; gap: 22px">
+<a href="Main.dc.html" style="font-size: 13px; color: #4D4A60; text-decoration: none">← Home</a>
+<button style="min-height: 44px; border: 2px solid #1B1F4B; border-radius: 12px; background: {{accent}}; color: #fff; font: 600 14px Inter, sans-serif; cursor: pointer; box-shadow: 3px 3px 0 #1B1F4B">+ Schedule meeting</button>
+<a href="#lead-form" style="min-height: 44px; border: 2px solid #1B1F4B; border-radius: 12px; background: #FFC233; color: #1B1F4B; font: 600 14px Inter, sans-serif; text-decoration: none; display: flex; align-items: center; justify-content: center; box-shadow: 3px 3px 0 #1B1F4B">+ Add client lead</a>
+<div>
+<h2 class="mono" style="margin: 0 0 6px; font-size: 12px; letter-spacing: 0.05em">SHOW ON CALENDAR</h2>
+<label class="lay"><input type="checkbox" checked style="accent-color: #D9480F; width: 16px; height: 16px; margin: 0"><span style="width: 10px; height: 10px; border-radius: 3px; background: #D9480F"></span>Meetings</label>
+<label class="lay"><input type="checkbox" checked style="accent-color: #D9480F; width: 16px; height: 16px; margin: 0"><span style="width: 10px; height: 10px; border-radius: 3px; background: #FFF3D1; border: 1px solid #1B1F4B"></span>Tasks and due dates</label>
+<label class="lay"><input type="checkbox" checked style="accent-color: #D9480F; width: 16px; height: 16px; margin: 0"><span style="width: 10px; height: 10px; border-radius: 3px; background: #FFD6EF; border: 1px solid #1B1F4B"></span>Client leads</label>
+<label class="lay"><input type="checkbox" checked style="accent-color: #D9480F; width: 16px; height: 16px; margin: 0"><span style="width: 10px; height: 10px; border-radius: 3px; background: #1B1F4B"></span>Milestones</label>
+<label class="lay"><input type="checkbox" checked style="accent-color: #D9480F; width: 16px; height: 16px; margin: 0"><span style="width: 10px; height: 10px; border-radius: 3px; background: #FFE4DD; border: 1px solid #1B1F4B"></span>Leave and holidays</label>
+</div>
+<div>
+<label class="fl" for="team">TEAM</label>
+<select id="team" class="in"><option>Everyone</option><option>Design</option><option>Engineering</option><option>Sales</option></select>
+<label class="fl" for="proj" style="margin-top: 12px">PROJECT OR CLIENT</label>
+<select id="proj" class="in"><option>All projects</option><option>Lumen Coffee</option><option>Northwind</option></select>
+</div>
+<div class="card" style="padding: 14px; box-shadow: 3px 3px 0 #1B1F4B">
+<div style="font-size: 13px; font-weight: 600">Your booking link</div>
+<div style="font-size: 12px; color: #4D4A60; margin: 4px 0 10px">Clients pick a free slot. Round-robin across the design team.</div>
+<div class="mono" style="font-size: 12px; font-weight: 600; background: #FFF0E3; color: #2B3A9E; padding: 8px 10px; border-radius: 9px">orbit.studio/book/design</div>
+</div>
+</aside>
+<main style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
+<h1 class="h" style="margin: 0; font-size: 44px; letter-spacing: -0.04em">14–18 Dec<span style="color: {{accent}}">.</span></h1>
+<div style="display: flex; gap: 6px"><button aria-label="Previous week" style="width: 40px; height: 40px; border-radius: 12px; border: 2px solid #1B1F4B; background: #fff; cursor: pointer">‹</button><button style="min-height: 40px; padding: 0 12px; border-radius: 12px; border: 2px solid #1B1F4B; background: #fff; font: 600 13px Inter, sans-serif; cursor: pointer">Today</button><button aria-label="Next week" style="width: 40px; height: 40px; border-radius: 12px; border: 2px solid #1B1F4B; background: #fff; cursor: pointer">›</button></div>
+<div style="flex-grow: 1"></div>
+<div role="group" aria-label="Calendar view" style="display: flex; background: #fff; border: 2px solid #1B1F4B; border-radius: 14px; padding: 4px; gap: 2px; flex-wrap: wrap">
+<button class="seg">Day</button><button class="seg">Week</button><button class="seg">Month</button><button class="seg">Agenda</button><button class="seg" style="background: #1B1F4B; color: #fff; font-weight: 600">Team</button>
+</div>
+</div>
+<p style="margin: 0; font-size: 14px; color: #4D4A60">Who is doing what this week, plus every client lead you're following up. Orange-tinted rows are over capacity.</p>
+<div class="card" style="padding: 0; overflow-x: auto">
+<div style="min-width: 940px">
+<div style="display: grid; grid-template-columns: 210px repeat(5, minmax(0, 1fr)); border-bottom: 2px solid #1B1F4B">
+<div class="mono" style="padding: 12px 16px; font-size: 11px; color: #4D4A60; font-weight: 600">PERSON · LOAD</div>
+<sc-for list="{{days}}" as="d" hint-placeholder-count="5"><div class="mono" style="padding: 12px; font-size: 12px; font-weight: 600; border-left: 1px solid #E6E2D9; background: {{d.bg}}">{{d.label}}</div></sc-for>
+</div>
+<div style="display: grid; grid-template-columns: 210px repeat(5, minmax(0, 1fr)); border-bottom: 2px solid #1B1F4B; background: #FFF0F8">
+<div style="padding: 12px 16px"><div style="font-size: 14px; font-weight: 600">Client leads</div><div style="font-size: 12px; color: #4D4A60">{{leadCount}}</div></div>
+<sc-for list="{{leadCells}}" as="c" hint-placeholder-count="5">
+<div style="border-left: 1px solid #E6E2D9; padding: 8px; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{c.ev}}" as="e" hint-placeholder-count="1"><div class="ev" style="background: {{e.bg}}"><div>{{e.biz}}</div><div class="mono" style="font-size: 10px; font-weight: 500">{{e.time}} · {{e.label}}</div></div></sc-for>
+</div>
+</sc-for>
+</div>
+<sc-for list="{{people}}" as="p" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: 210px repeat(5, minmax(0, 1fr)); border-bottom: 1px solid #E6E2D9; min-height: 88px; background: {{p.rowbg}}">
+<div style="padding: 12px 16px; display: flex; gap: 10px; align-items: flex-start">
+<span class="av" style="background: {{p.avbg}}">{{p.ini}}</span>
+<div style="min-width: 0"><div style="font-size: 14px; font-weight: 600">{{p.name}}</div><div style="font-size: 12px; color: #4D4A60">{{p.role}}</div><div class="mono" style="font-size: 11px; font-weight: 600; margin-top: 4px; color: {{p.loadColor}}">{{p.load}}</div></div>
+</div>
+<sc-for list="{{p.cells}}" as="c" hint-placeholder-count="5">
+<div style="border-left: 1px solid #E6E2D9; padding: 8px; display: flex; flex-direction: column; gap: 6px; background: {{c.bg}}">
+<sc-for list="{{c.ev}}" as="e" hint-placeholder-count="1"><div class="ev" style="background: {{e.bg}}; color: {{e.fg}}">{{e.t}}</div></sc-for>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start">
+<section id="lead-form" class="card" style="flex: 1 1 360px; min-width: 0; background: #FFF6FC">
+<h2 class="h" style="margin: 0 0 4px; font-size: 24px; letter-spacing: -0.02em">Add a client lead</h2>
+<p style="margin: 0 0 16px; font-size: 13px; color: #4D4A60">It shows up on the calendar on the follow-up day.</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div><label class="fl" for="ln">CLIENT NAME</label><input id="ln" class="in" value="{{form.name}}" onChange="{{setName}}" placeholder="e.g. Anil Shrestha"></div>
+<div><label class="fl" for="lb">BUSINESS NAME</label><input id="lb" class="in" value="{{form.biz}}" onChange="{{setBiz}}" placeholder="e.g. Himal Tea Co."></div>
+<div><label class="fl" for="lp">PHONE NUMBER</label><input id="lp" type="tel" class="in" value="{{form.phone}}" onChange="{{setPhone}}" placeholder="+977 98…"></div>
+<div><label class="fl" for="lo">LEAD OWNER</label><select id="lo" class="in" value="{{form.owner}}" onChange="{{setOwner}}"><option>Priya K.</option><option>Anika S.</option><option>Sam M.</option></select></div>
+<div><label class="fl" for="ld">FOLLOW-UP DAY</label><select id="ld" class="in" value="{{form.day}}" onChange="{{setDay}}"><option value="0">Mon 14</option><option value="1">Tue 15</option><option value="2">Wed 16</option><option value="3">Thu 17</option><option value="4">Fri 18</option></select></div>
+<div><label class="fl" for="lt">TIME</label><input id="lt" type="time" class="in" value="{{form.time}}" onChange="{{setTime}}"></div>
+</div>
+<div class="fl" style="margin-top: 14px" id="ls">CLIENT STATUS</div>
+<div role="group" aria-labelledby="ls" style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{statuses}}" as="s" hint-placeholder-count="3">
+<button onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="min-height: 42px; padding: 0 14px; border-radius: 12px; border: 2px solid #1B1F4B; background: {{s.bg}}; box-shadow: {{s.shadow}}; font: 600 13px Inter, sans-serif; color: #1B1F4B; cursor: pointer">{{s.label}}</button>
+</sc-for>
+</div>
+<div style="display: flex; gap: 10px; align-items: center; margin-top: 18px; flex-wrap: wrap">
+<button onClick="{{addLead}}" style="min-height: 46px; padding: 0 20px; border-radius: 12px; border: 2px solid #1B1F4B; background: #1B1F4B; color: #fff; font: 600 14px Inter, sans-serif; cursor: pointer; box-shadow: 3px 3px 0 {{accent}}">Add to calendar</button>
+<span style="font-size: 12px; color: #4D4A60">{{formHint}}</span>
+</div>
+</section>
+<section class="card" style="flex: 2 1 520px; min-width: 0">
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px"><h2 class="h" style="margin: 0; font-size: 24px; letter-spacing: -0.02em">Leads this week</h2><span class="mono" style="font-size: 12px; color: #4D4A60">{{leadCount}}</span></div>
+<div style="overflow-x: auto">
+<table class="t" style="min-width: 600px">
+<thead><tr><th scope="col" style="width: 22%">CLIENT</th><th scope="col" style="width: 24%">BUSINESS</th><th scope="col" style="width: 20%">PHONE</th><th scope="col" style="width: 16%">STATUS</th><th scope="col" style="width: 18%">FOLLOW-UP</th></tr></thead>
+<tbody>
+<sc-for list="{{leads}}" as="l" hint-placeholder-count="4">
+<tr><td><span style="font-weight: 600">{{l.name}}</span><div style="font-size: 12px; color: #4D4A60">{{l.owner}}</div></td><td>{{l.biz}}</td><td><a class="mono" style="font-size: 13px" href="tel:{{l.phone}}">{{l.phone}}</a></td><td><span class="chip" style="background: {{l.bg}}">{{l.label}}</span></td><td><span class="mono" style="font-size: 12px">{{l.when}}</span></td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#D9480F","options":["#D9480F","#0E7C6B","#E2492F","#1B1F4B"]},"$preview":{"width":1440,"height":1220}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ST = { unhappy: { label: 'Not satisfied', bg: '#FFC4B5' }, happy: { label: 'Satisfied', bg: '#BDEBE0' }, willing: { label: 'Willing', bg: '#FFC233' } };
+    const DAYS = ['Mon 14', 'Tue 15', 'Wed 16', 'Thu 17', 'Fri 18'];
+    const seed = [
+      { name: 'Anil Shrestha', biz: 'Himal Tea Co.', phone: '+977 98-0000-1122', owner: 'Priya K.', day: 1, time: '10:30', status: 'willing' },
+      { name: 'Sara Lim', biz: 'Northwind Retail', phone: '+91 90000 11223', owner: 'Anika S.', day: 2, time: '12:00', status: 'happy' },
+      { name: 'Deepak Rai', biz: 'Everest Gear', phone: '+977 98-0000-4455', owner: 'Priya K.', day: 3, time: '15:00', status: 'unhappy' },
+      { name: 'Mira Joshi', biz: 'Bloom Studio', phone: '+977 98-0000-7788', owner: 'Sam M.', day: 4, time: '11:00', status: 'willing' }
+    ];
+    const st = this.state || {};
+    const all = st.leads || seed;
+    const form = { name: '', biz: '', phone: '', owner: 'Priya K.', day: '3', time: '10:00', status: 'willing', ...(st.form || {}) };
+    const setF = (k) => (e) => this.setState({ form: { ...form, [k]: e.target.value } });
+    const leads = all.map(l => ({ ...l, label: ST[l.status].label, bg: ST[l.status].bg, when: DAYS[l.day] + ' · ' + l.time }));
+    const S = {
+      m: ['#D9480F', '#FFFFFF'], t: ['#FFF3D1', '#1B1F4B'], ms: ['#1B1F4B', '#FFC233'], l: ['#FFE4DD', '#1B1F4B'], b: ['#DDF3EC', '#1B1F4B']
+    };
+    const e = (kind, t) => ({ t, bg: S[kind][0], fg: S[kind][1] });
+    const row = (ini, avbg, name, role, load, over, days) => ({
+      ini, avbg, name, role, load, loadColor: over ? '#B23A20' : '#0E6B5C', rowbg: over ? '#FFF1EC' : '#FFFFFF',
+      cells: days.map((d, i) => ({ ev: d, bg: i === 3 ? '#FFF8F0' : 'transparent' }))
+    });
+    return {
+      accent: this.props.accent ?? '#D9480F',
+      form,
+      setName: setF('name'), setBiz: setF('biz'), setPhone: setF('phone'), setOwner: setF('owner'), setDay: setF('day'), setTime: setF('time'),
+      statuses: Object.keys(ST).map(k => ({ label: ST[k].label, on: form.status === k ? 'true' : 'false', bg: form.status === k ? ST[k].bg : '#FFFFFF', shadow: form.status === k ? '3px 3px 0 #1B1F4B' : 'none', pick: () => this.setState({ form: { ...form, status: k } }) })),
+      formHint: st.added ? 'Added. It is on ' + DAYS[Number(st.added)] + '.' : 'Name, business and phone are required.',
+      addLead: () => {
+        if (!form.name.trim() || !form.biz.trim() || !form.phone.trim()) { this.setState({ added: null }); return; }
+        const n = { name: form.name.trim(), biz: form.biz.trim(), phone: form.phone.trim(), owner: form.owner, day: Number(form.day), time: form.time || '10:00', status: form.status };
+        this.setState({ leads: [...all, n], added: String(n.day), form: { ...form, name: '', biz: '', phone: '' } });
+      },
+      leads,
+      leadCount: leads.length + ' leads this week',
+      leadCells: DAYS.map((d, i) => ({ ev: leads.filter(l => l.day === i).map(l => ({ biz: l.biz, time: l.time, label: l.label, bg: l.bg })) })),
+      days: ['Mon 14', 'Tue 15', 'Wed 16', 'Thu 17 · today', 'Fri 18'].map((label, i) => ({ label, bg: i === 3 ? '#FFC233' : 'transparent' })),
+      people: [
+        row('PK', '#FFC233', 'Priya K.', 'Project lead', '34 / 32 h', true, [
+          [e('m', '10:00 Standup'), e('t', 'Hero copy')], [e('t', 'Hero copy')], [e('m', '15:00 Northwind sync')], [e('m', '11:00 Lumen review'), e('m', '14:30 Sprint planning')], [e('ms', 'Design sign-off')]]),
+        row('AR', '#B9C3FF', 'Arjun R.', 'Engineer', '28 / 32 h', false, [
+          [e('t', 'Checkout flow')], [e('t', 'Checkout flow')], [e('t', 'Checkout flow')], [e('m', '14:30 Sprint planning'), e('t', 'QA run v1')], [e('t', 'Release prep')]]),
+        row('RJ', '#FFC9B8', 'Rina J.', 'Designer', '18 / 32 h', false, [
+          [e('t', 'Menu mobile')], [e('l', 'Leave')], [e('l', 'Leave')], [e('m', '11:00 Lumen review')], [e('t', 'Colour tokens')]]),
+        row('SM', '#BDEBE0', 'Sam M.', 'Engineer', '30 / 32 h', false, [
+          [e('t', 'Store locator')], [e('t', 'Safari bug')], [e('b', '13:00 Kestrel call')], [e('t', 'Safari bug')], [e('m', '10:00 Demo day')]]),
+        row('RO', '#FFE08A', 'Rohan T.', 'Designer · new', '12 / 32 h', false, [
+          [], [], [], [e('m', '16:00 Intro with Priya')], [e('t', 'Onboarding checklist')]])
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

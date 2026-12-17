@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# कर्म थलो
 
-## Getting Started
+The whole studio in one place: projects with stages and owners, a live portfolio dashboard, bugs, calendar and client leads, chat with a one-tap emergency room, client portal, whiteboards and alerts. Aayatra theme.
 
-First, run the development server:
+Status: **Phase 0 (foundation) done**, with the home dashboard built early on seeded data. See [PLAN.md](PLAN.md) for every phase and [DECISIONS.md](DECISIONS.md) for why things are the way they are.
+
+## Run it
+
+Needs Node 22+, pnpm 10, Docker.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env          # then set BETTER_AUTH_SECRET (openssl rand -base64 32)
+docker compose up -d          # Postgres :5433, S3 storage :9000, Mailpit :8025
+pnpm i
+pnpm db:migrate
+pnpm db:seed                  # demo workspace; prints an invite link to try
+pnpm dev                      # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Sign in as `priya@karmathalo.test` / `demo-password-123` (Admin). Other demo staff use the same password: `anika` (Owner), `arjun` (PM), `maya` (Sales), `bikash` (QA), `rina`, `sam`, `rohan` (Members), all `@karmathalo.test`. Magic-link emails land in Mailpit at http://localhost:8025.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## What works now
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Email + password and magic-link sign-in; Google appears when `GOOGLE_CLIENT_ID/SECRET` are set (read at build time for the static sign-in page).
+- Invite links: `/invite/<token>` creates the account and membership with the invited role.
+- Roles and permissions as data, one `can()` check, 144 permission-matrix tests including cross-workspace reads.
+- App shell: sidebar, top bar, Raise-emergency button, ⌘K / Ctrl+K palette, shortcuts (`/`, `C`, `G` then `H`, `?`), light/dark mode, mobile nav.
+- Home dashboard: critical banner, portfolio numbers, running projects with current step and step owner, my tasks today, today's meetings, team today, pinned announcement with high fives. Members see only their projects; project value only shows to Owner, Admin, PM and Sales.
+- `/design`: every base component in light and dark.
 
-## Learn More
+## Scripts
 
-To learn more about Next.js, take a look at the following resources:
+| Command | What it does |
+|---|---|
+| `pnpm dev` / `pnpm build` / `pnpm start` | Next.js |
+| `pnpm db:generate` / `pnpm db:migrate` | Drizzle migrations (committed in `drizzle/`) |
+| `pnpm db:seed` | Reset + seed the demo workspace |
+| `pnpm test` | Vitest unit tests |
+| `pnpm test:e2e` | Playwright (needs a seeded DB) |
+| `pnpm lint` / `pnpm typecheck` / `pnpm format` | Quality gates (also run by the pre-commit hook and CI) |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Layout
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/app/              routes: (app) signed-in shell, (auth) sign-in, invite, design
+src/modules/<module>/ components, server (queries, actions), tests per module
+src/components/ui/    shared UI (Aayatra theme)
+src/components/shell/ sidebar, top bar, command palette
+src/server/           db + schema, auth, session, rbac, email
+src/styles/tokens.css all colour tokens
+docs/                 design-system.md, reference-screens/ (approved designs)
+```

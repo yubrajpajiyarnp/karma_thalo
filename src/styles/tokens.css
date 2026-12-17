@@ -1,0 +1,58 @@
+/* Aayatra theme — the only place colours are defined. Replace hex codes here if the brand has official ones. */
+
+:root,
+.light {
+  --ink: #1b1f4b;
+  --accent: #d9480f;
+  --on-accent: #ffffff;
+  --marigold: #ffc233;
+  --on-marigold: #1b1f4b;
+  --ground: #f6f2ea;
+  --ground-dot: #dcd5c4;
+  --surface: #ffffff;
+  --tint: #fff0e3;
+  --critical: #a1122f;
+  --on-critical: #ffffff;
+  --critical-text: #a1122f; /* critical as text on ground/surface */
+  --success: #0e6b5c;
+  --success-bg: #dcefe9;
+  --warning: #1b1f4b;
+  --warning-bg: #ffe08a;
+  --muted: #4d4a60;
+  --line: #e6e2d9;
+  --text: #1b1f4b;
+
+  /* Outline + hard shadow: the signature look */
+  --outline: #1b1f4b;
+  --shadow-color: #1b1f4b;
+  --shadow: 5px 5px 0 var(--shadow-color);
+  --shadow-sm: 3px 3px 0 var(--shadow-color);
+
+  /* Sidebar stays ink in both modes */
+  --sidebar: #1b1f4b;
+  --sidebar-text: #c8cbe6;
+  --sidebar-hover: #262b5e;
+
+  --radius-card: 20px;
+  --radius-control: 12px;
+  --focus: #2b3a9e;
+}
+
+.dark {
+  --ground: #12142f;
+  --ground-dot: #23264f;
+  --surface: #1b1f4b;
+  --tint: #2a2350;
+  --text: #f3f1ff;
+  --muted: #b9b7cc;
+  --line: #2f3466;
+  --outline: rgb(255 255 255 / 0.85);
+  --shadow-color: rgb(0 0 0 / 0.55);
+  --critical-text: #ff8fa0;
+  --success: #7fd8c3;
+  --success-bg: #11433b;
+  --warning-bg: #ffe08a;
+  --sidebar: #0d0f26;
+  --sidebar-hover: #1f2350;
+  --focus: #ffc233;
+}

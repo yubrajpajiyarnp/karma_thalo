@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orbit Studio – Client portal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F2EA;background-image:radial-gradient(#DCD5C4 1px,transparent 1px);background-size:20px 20px}
+a{color:#2B3A9E}a:hover{color:#1B1F4B}
+.h{font-family:'Space Grotesk',sans-serif}
+.card{background:#fff;border:2px solid #1B1F4B;border-radius:20px;padding:20px;box-sizing:border-box;box-shadow:5px 5px 0 #1B1F4B}
+.chip{display:inline-flex;align-items:center;gap:6px;font:600 11px 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.03em;padding:3px 9px;border-radius:999px;border:1.5px solid #1B1F4B;white-space:nowrap}
+.btn{min-height:40px;padding:0 14px;border-radius:10px;font:600 13px Inter,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 100vh; font-family: Inter, sans-serif; color: #1B1F4B">
+<header style="background: #1B1F4B; color: #fff; position: relative; overflow: hidden">
+<div aria-hidden="true" style="position: absolute; right: -60px; top: -90px; width: 360px; height: 360px; border-radius: 50%; background: #FFC233"></div>
+<div aria-hidden="true" style="position: absolute; right: 220px; top: 120px; width: 170px; height: 170px; border-radius: 50%; border: 2px solid #FFC233"></div>
+<div style="position: relative; max-width: 1200px; margin: 0 auto; padding: 22px 32px 40px; box-sizing: border-box">
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+<div data-picture-slot="contain" style="width: 120px; height: 40px; border-radius: 10px; background: #30366E; color: #C8CBE6; font-size: 12px; display: flex; align-items: center; justify-content: center">Client logo</div>
+<span style="font-size: 13px; color: #C8CBE6">× Orbit Studio</span>
+<div style="flex-grow: 1"></div>
+<a href="#" style="color: #fff; font-size: 14px; text-decoration: none">Projects</a><a href="#" style="color: #fff; font-size: 14px; text-decoration: none">Files</a><a href="#" style="color: #fff; font-size: 14px; text-decoration: none">Meetings</a>
+<span style="width: 36px; height: 36px; border-radius: 50%; background: #FFC9B8; color: #1B1F4B; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">MV</span>
+</div>
+<div style="margin-top: 44px; max-width: 640px">
+<span class="chip" style="background: #FFC233; color: #1B1F4B">Lumen Coffee · client space</span>
+<h1 class="h" style="margin: 12px 0 8px; font-size: 54px; letter-spacing: -0.045em; line-height: 1">Hi Maya, your website is <span style="background: #FFC233; color: #1B1F4B; padding: 0 8px; border-radius: 10px">68%</span> there.</h1>
+<p style="margin: 0; font-size: 16px; color: #C8CBE6; line-height: 1.5">Two designs are waiting for your approval. Next milestone: design sign-off on 21 December.</p>
+<div style="display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap">
+<button class="btn" style="background: #FFC233; color: #1B1F4B; border: 2px solid #FFC233; min-height: 44px; box-shadow: 3px 3px 0 #FFC233">Review 2 approvals</button>
+<button class="btn" style="background: transparent; color: #fff; border: 1px solid #4A5190; min-height: 44px">Book a call with the team</button>
+</div>
+</div>
+</div>
+</header>
+<main style="max-width: 1200px; margin: 0 auto; padding: 28px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<section class="card">
+<h2 class="h" style="margin: 0 0 18px; font-size: 24px; letter-spacing: -0.02em">Milestones</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px">
+<sc-for list="{{miles}}" as="m" hint-placeholder-count="5">
+<div style="border-top: 6px solid {{m.bar}}; padding-top: 12px">
+<div style="font-size: 12px; font-weight: 600; color: {{m.sc}}">{{m.status}}</div>
+<div style="font-size: 15px; font-weight: 600; margin: 4px 0 2px">{{m.name}}</div>
+<div style="font-size: 12px; color: #66637A">{{m.date}}</div>
+</div>
+</sc-for>
+</div>
+</section>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<section class="card" style="flex: 3 1 480px; min-width: 0">
+<div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px"><h2 class="h" style="margin: 0; font-size: 24px; letter-spacing: -0.02em">Waiting for your approval</h2><span class="chip" style="background: #FFE4DD; color: #B23A20">2</span></div>
+<sc-for list="{{approvals}}" as="a" hint-placeholder-count="2">
+<div style="display: flex; gap: 16px; padding: 14px 0; border-top: 1px solid #EFECE5; flex-wrap: wrap; align-items: center">
+<div data-picture-slot style="width: 120px; height: 80px; border-radius: 12px; background: #FFF0E3; color: #2B3A9E; border: 2px solid #1B1F4B; font-size: 12px; display: flex; align-items: center; justify-content: center; flex: none">Preview</div>
+<div style="flex: 1 1 200px; min-width: 0">
+<div style="font-size: 15px; font-weight: 600">{{a.title}}</div>
+<div style="font-size: 13px; color: #66637A; margin-top: 3px">{{a.meta}}</div>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button class="btn" style="background: #1B1F4B; color: #fff; border: 2px solid #1B1F4B; box-shadow: 3px 3px 0 {{accent}}">Approve</button>
+<button class="btn" style="background: #fff; color: #1B1F4B; border: 2px solid #1B1F4B">Request changes</button>
+</div>
+</div>
+</sc-for>
+</section>
+<div style="flex: 2 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<section class="card">
+<h2 class="h" style="margin: 0 0 12px; font-size: 24px; letter-spacing: -0.02em">Next meeting</h2>
+<div style="display: flex; gap: 14px; align-items: center">
+<div style="width: 60px; height: 64px; border-radius: 14px; border: 2px solid #1B1F4B; background: {{accent}}; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center"><span style="font-size: 11px; font-weight: 600">DEC</span><span class="h" style="font-size: 24px; font-weight: 700">17</span></div>
+<div><div style="font-size: 15px; font-weight: 600">Design review</div><div style="font-size: 13px; color: #66637A">Today, 11:00 · 45 min · Google Meet</div></div>
+</div>
+<button class="btn" style="margin-top: 14px; width: 100%; min-height: 44px; background: #FFC233; color: #1B1F4B; border: 2px solid #1B1F4B">Join call</button>
+</section>
+<section class="card">
+<h2 class="h" style="margin: 0 0 6px; font-size: 24px; letter-spacing: -0.02em">Need something?</h2>
+<p style="margin: 0 0 12px; font-size: 13px; color: #4D4A60; line-height: 1.5">Report a bug, ask for a change or share an idea. It lands straight on the team's board.</p>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button class="btn" style="background: #fff; border: 2px solid #1B1F4B; color: #1B1F4B">Report a bug</button><button class="btn" style="background: #fff; border: 2px solid #1B1F4B; color: #1B1F4B">Change request</button><button class="btn" style="background: #fff; border: 2px solid #1B1F4B; color: #1B1F4B">Share an idea</button>
+</div>
+</section>
+</div>
+</div>
+<section class="card">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px"><h2 class="h" style="margin: 0; font-size: 24px; letter-spacing: -0.02em">Recent updates</h2><a href="#" style="font-size: 13px; font-weight: 600">All files →</a></div>
+<sc-for list="{{updates}}" as="u" hint-placeholder-count="3">
+<div style="display: flex; gap: 12px; padding: 11px 0; border-top: 1px solid #EFECE5; font-size: 14px; flex-wrap: wrap">
+<span style="width: 8px; height: 8px; border-radius: 50%; background: {{u.dot}}; margin-top: 6px; flex: none"></span>
+<span style="flex: 1 1 260px">{{u.text}}</span><span style="font-size: 12px; color: #66637A">{{u.when}}</span>
+</div>
+</sc-for>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#D9480F","options":["#D9480F","#0E7C6B","#E2492F","#1B1F4B"]},"$preview":{"width":1440,"height":1220}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const m = (name, date, s) => ({ name, date, status: s === 'd' ? 'Done' : s === 'n' ? 'Up next' : 'Planned', bar: s === 'd' ? '#0E7C6B' : s === 'n' ? '#D9480F' : '#E6E2D9', sc: s === 'd' ? '#0E6B5C' : s === 'n' ? '#2B3A9E' : '#66637A' });
+    return {
+      accent: this.props.accent ?? '#D9480F',
+      miles: [m('Discovery & moodboard', '20 Nov', 'd'), m('Sitemap & content plan', '5 Dec', 'd'), m('Design sign-off', '21 Dec', 'n'), m('Build & online ordering', '16 Jan', 'p'), m('Launch', '30 Jan', 'p')],
+      approvals: [
+        { title: 'Homepage hero, final version', meta: 'From Priya K. · 3 options attached · sent yesterday' },
+        { title: 'Brand colour tokens for the web', meta: 'From Rina J. · 1 file · sent today' }
+      ],
+      updates: [
+        { text: 'Moodboard approved by you. Team moved it to Done.', when: '2 days ago', dot: '#0E7C6B' },
+        { text: 'New file: Menu page mobile layout (draft v2)', when: 'Yesterday', dot: '#D9480F' },
+        { text: 'Arjun started building the online ordering checkout', when: 'Today', dot: '#E2A400' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

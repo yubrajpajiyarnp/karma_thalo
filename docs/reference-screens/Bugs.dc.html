@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orbit Studio – Bugs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F2EA;background-image:radial-gradient(#DCD5C4 1px,transparent 1px);background-size:20px 20px}
+a{color:#2B3A9E}a:hover{color:#1B1F4B}
+.h{font-family:'Space Grotesk',sans-serif}
+.mono{font-family:'JetBrains Mono',monospace}
+.card{background:#fff;border:2px solid #1B1F4B;border-radius:20px;padding:20px;box-sizing:border-box;box-shadow:5px 5px 0 #1B1F4B}
+.chip{display:inline-flex;align-items:center;gap:5px;font:600 11px 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.03em;padding:3px 8px;border-radius:999px;border:1.5px solid #1B1F4B;white-space:nowrap}
+.btn{min-height:40px;padding:0 14px;border-radius:12px;border:2px solid #1B1F4B;background:#fff;font:600 13px Inter,sans-serif;color:#1B1F4B;cursor:pointer}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}
+.t th{text-align:left;font:600 11px 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.04em;color:#4D4A60;padding:12px 12px;border-bottom:2px solid #1B1F4B}
+.t td{padding:12px;border-bottom:1px solid #E6E2D9;vertical-align:middle}
+.t tbody tr:last-child td{border-bottom:0}
+.row{border:0;background:transparent;padding:0;text-align:left;font:600 14px Inter,sans-serif;color:#1B1F4B;cursor:pointer;line-height:1.35}
+.row:hover{text-decoration:underline}
+</style>
+</helmet>
+<div style="min-height: 100vh; font-family: Inter, sans-serif; color: #1B1F4B; padding: 22px 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<a href="Main.dc.html" style="font-size: 13px; color: #4D4A60; text-decoration: none">← Home</a>
+<span class="mono" style="font-size: 12px; color: #66637A">/ QA / BUGS</span>
+<div style="flex-grow: 1"></div>
+<button class="btn">Export CSV</button>
+<button class="btn" style="background: {{accent}}; color: #fff; box-shadow: 3px 3px 0 #1B1F4B">+ Report a bug</button>
+</div>
+<div>
+<h1 class="h" style="margin: 0; font-size: 56px; letter-spacing: -0.04em; line-height: 1">Bugs<span style="color: {{accent}}">.</span></h1>
+<p style="margin: 8px 0 0; font-size: 15px; color: #4D4A60">Every bug across projects, ranked by how much it hurts. Pick a level to filter.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px">
+<sc-for list="{{levels}}" as="l" hint-placeholder-count="4">
+<button onClick="{{l.pick}}" aria-pressed="{{l.on}}" style="text-align: left; cursor: pointer; background: {{l.bg}}; color: {{l.fg}}; border: 2px solid #1B1F4B; border-radius: 20px; padding: 16px 18px; box-shadow: {{l.shadow}}; font-family: Inter, sans-serif">
+<span class="mono" style="font-size: 11px; font-weight: 600; letter-spacing: 0.05em; display: block">{{l.name}}</span>
+<span class="h" style="font-size: 40px; font-weight: 700; display: block; line-height: 1.1; margin-top: 4px">{{l.count}}</span>
+<span style="font-size: 13px; display: block; margin-top: 2px">{{l.desc}}</span>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<button class="btn" onClick="{{showAll}}" style="background: {{allBg}}; color: {{allFg}}">All levels</button>
+<label class="mono" style="font-size: 12px; color: #4D4A60" for="st">STATUS</label>
+<select id="st" class="btn" style="font-weight: 500"><option>Open + in progress</option><option>Fixed</option><option>Won't fix</option></select>
+<label class="mono" style="font-size: 12px; color: #4D4A60" for="pr">PROJECT</label>
+<select id="pr" class="btn" style="font-weight: 500"><option>All projects</option><option>Lumen Coffee</option><option>Northwind App</option></select>
+<div style="flex-grow: 1"></div>
+<span class="mono" style="font-size: 12px; color: #4D4A60">{{shown}}</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start">
+<section class="card" style="flex: 999 1 620px; min-width: 0; padding: 6px 8px">
+<div style="overflow-x: auto">
+<table class="t" style="min-width: 760px">
+<thead><tr>
+<th scope="col" style="width: 10%">ID</th><th scope="col" style="width: 34%">Bug</th><th scope="col" style="width: 13%">Severity</th><th scope="col" style="width: 10%">Priority</th><th scope="col" style="width: 13%">Status</th><th scope="col" style="width: 12%">Project</th><th scope="col" style="width: 8%">Who</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{bugs}}" as="b" hint-placeholder-count="8">
+<tr style="background: {{b.rowbg}}">
+<td><span class="mono" style="font-size: 12px; color: #4D4A60">{{b.id}}</span></td>
+<td><button class="row" onClick="{{b.pick}}">{{b.title}}</button><div style="font-size: 12px; color: #66637A; margin-top: 2px">{{b.env}} · {{b.ago}}</div></td>
+<td><span class="chip" style="background: {{b.sbg}}; color: {{b.sfg}}">{{b.sev}}</span></td>
+<td><span class="mono" style="font-size: 13px; font-weight: 600">{{b.pri}}</span></td>
+<td><span style="font-size: 13px; font-weight: 500">{{b.status}}</span></td>
+<td><span style="font-size: 13px">{{b.project}}</span></td>
+<td><span style="width: 30px; height: 30px; border-radius: 50%; border: 2px solid #1B1F4B; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; background: {{b.avbg}}">{{b.who}}</span></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+<aside class="card" style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap"><span class="mono" style="font-size: 12px; color: #4D4A60">{{sel.id}}</span><span class="chip" style="background: {{sel.sbg}}; color: {{sel.sfg}}">{{sel.sev}}</span><span class="chip" style="background: #fff; color: #1B1F4B">{{sel.pri}}</span></div>
+<h2 class="h" style="margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -0.02em">{{sel.title}}</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; font-size: 13px">
+<div><div class="mono" style="font-size: 11px; color: #66637A">REPORTER</div>{{sel.reporter}}</div>
+<div><div class="mono" style="font-size: 11px; color: #66637A">ASSIGNEE</div>{{sel.assignee}}</div>
+<div><div class="mono" style="font-size: 11px; color: #66637A">ENVIRONMENT</div>{{sel.env}}</div>
+<div><div class="mono" style="font-size: 11px; color: #66637A">LINKED TASK</div><a href="Board.dc.html">{{sel.task}}</a></div>
+</div>
+<div><div class="mono" style="font-size: 11px; color: #66637A; margin-bottom: 6px">STEPS TO REPRODUCE</div>
+<ol style="margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.6"><sc-for list="{{sel.steps}}" as="s" hint-placeholder-count="3"><li>{{s}}</li></sc-for></ol></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="background: #E4F4EF; border: 1.5px solid #1B1F4B; border-radius: 12px; padding: 10px; font-size: 13px"><div class="mono" style="font-size: 11px; margin-bottom: 4px">EXPECTED</div>{{sel.expected}}</div>
+<div style="background: #FFE4DD; border: 1.5px solid #1B1F4B; border-radius: 12px; padding: 10px; font-size: 13px"><div class="mono" style="font-size: 11px; margin-bottom: 4px">ACTUAL</div>{{sel.actual}}</div>
+</div>
+<div data-picture-slot style="width: 100%; aspect-ratio: 16 / 7; border-radius: 12px; border: 2px dashed #1B1F4B; background: #F6F2EA; color: #4D4A60; font-size: 12px; display: flex; align-items: center; justify-content: center">Screenshot</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button class="btn" style="background: #FFC233">Mark fixed</button><button class="btn">Reassign</button><button class="btn">Open task</button>
+</div>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#D9480F","options":["#D9480F","#0E7C6B","#E2492F","#1B1F4B"]},"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const LV = {
+      Critical: { bg: '#A1122F', fg: '#FFFFFF', desc: 'Site down, money or data lost' },
+      High: { bg: '#FF9F6B', fg: '#1B1F4B', desc: 'Main feature broken, no workaround' },
+      Medium: { bg: '#FFE08A', fg: '#1B1F4B', desc: 'Broken, but there is a workaround' },
+      Low: { bg: '#DCEFE9', fg: '#1B1F4B', desc: 'Cosmetic or copy issue' }
+    };
+    const AV = { AR: '#B9C3FF', SM: '#BDEBE0', RJ: '#FFC9B8', PK: '#FFC233', NB: '#FFE08A' };
+    const b = (id, title, sev, pri, status, project, who, env, ago, extra) => ({ id, title, sev, pri, status, project, who, env, ago, ...extra });
+    const all = [
+      b('BUG-142', 'Checkout charges card twice on slow network', 'Critical', 'P1', 'In progress', 'Lumen Coffee', 'AR', 'Web · Chrome', '2 h ago', { steps: ['Add any drink to cart', 'Throttle network to Slow 3G', 'Tap Pay and tap again while it spins'], expected: 'One charge, button disabled', actual: 'Two charges on the card', task: 'Checkout flow', reporter: 'QA run v1', assignee: 'Arjun R.' }),
+      b('BUG-139', 'Login fails for users with + in email', 'Critical', 'P1', 'Open', 'Northwind App', 'SM', 'iOS 18', '5 h ago'),
+      b('BUG-137', 'Safari cart total not updating', 'High', 'P1', 'In progress', 'Lumen Coffee', 'SM', 'Web · Safari', '1 d ago'),
+      b('BUG-135', 'Push notifications arrive twice', 'High', 'P2', 'Open', 'Northwind App', 'AR', 'Android 15', '1 d ago'),
+      b('BUG-131', 'Store locator shows closed stores as open', 'High', 'P2', 'Open', 'Lumen Coffee', 'SM', 'Web', '2 d ago'),
+      b('BUG-128', 'Dark mode: unreadable labels in settings', 'Medium', 'P3', 'Open', 'Northwind App', 'RJ', 'iOS 18', '3 d ago'),
+      b('BUG-126', 'Menu images load slowly on mobile', 'Medium', 'P3', 'In review', 'Lumen Coffee', 'AR', 'Web · Mobile', '3 d ago'),
+      b('BUG-121', 'Date picker starts week on Sunday', 'Medium', 'P4', 'Open', 'Kestrel Labs', 'PK', 'Web', '4 d ago'),
+      b('BUG-118', 'Typo on About page footer', 'Low', 'P4', 'Open', 'Lumen Coffee', 'NB', 'Web', '5 d ago'),
+      b('BUG-117', 'Icon slightly off-centre in tab bar', 'Low', 'P4', 'Open', 'Northwind App', 'RJ', 'iOS 18', '6 d ago')
+    ];
+    const deco = (x) => ({ ...x, sbg: LV[x.sev].bg, sfg: LV[x.sev].fg, avbg: AV[x.who] });
+    const st = this.state || {};
+    const sev = st.sev || null;
+    const selId = st.sel || 'BUG-142';
+    const list = all.filter(x => !sev || x.sev === sev).map(x => ({ ...deco(x), rowbg: x.id === selId ? '#FFF0E3' : 'transparent', pick: () => this.setState({ sel: x.id }) }));
+    const s0 = deco(all.find(x => x.id === selId) || all[0]);
+    const who = { AR: 'Arjun R.', SM: 'Sam M.', RJ: 'Rina J.', PK: 'Priya K.', NB: 'Nabin B.' };
+    const sel = { reporter: 'QA team', assignee: who[s0.who], task: s0.title, steps: ['Open the affected screen', 'Repeat the action described', 'Compare with the design spec'], expected: 'Works as designed', actual: s0.title, ...s0 };
+    return {
+      accent: this.props.accent ?? '#D9480F',
+      levels: Object.keys(LV).map(name => ({
+        name: name.toUpperCase(), count: all.filter(x => x.sev === name).length, desc: LV[name].desc,
+        bg: LV[name].bg, fg: LV[name].fg, on: sev === name ? 'true' : 'false',
+        shadow: sev === name ? '6px 6px 0 #1B1F4B' : '3px 3px 0 #1B1F4B',
+        pick: () => this.setState({ sev: sev === name ? null : name })
+      })),
+      showAll: () => this.setState({ sev: null }),
+      allBg: sev ? '#FFFFFF' : '#1B1F4B', allFg: sev ? '#1B1F4B' : '#FFFFFF',
+      shown: list.length + ' OF ' + all.length + ' BUGS',
+      bugs: list, sel
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orbit Studio – Kanban board</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F2EA;background-image:radial-gradient(#DCD5C4 1px,transparent 1px);background-size:20px 20px}
+a{color:#2B3A9E}a:hover{color:#1B1F4B}
+.chip{display:inline-flex;align-items:center;gap:6px;font:600 11px 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.03em;padding:3px 9px;border-radius:999px;border:1.5px solid #1B1F4B;white-space:nowrap}
+.av{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#1B1F4B;border:2px solid #1B1F4B;margin-left:-6px;flex:none}
+.tab{padding:10px 2px;font-size:14px;font-weight:500;color:#66637A;text-decoration:none;border-bottom:2px solid transparent}
+.tcard{background:#fff;border:2px solid #1B1F4B;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.h{font-family:'Space Grotesk',sans-serif}
+.fbtn{min-height:38px;padding:0 12px;border-radius:12px;border:2px solid #1B1F4B;background:#fff;font:500 13px Inter,sans-serif;color:#1B1F4B;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 100vh; font-family: Inter, sans-serif; color: #1B1F4B; padding: 22px 32px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<a href="Main.dc.html" style="font-size: 13px; color: #66637A; text-decoration: none">← Home</a>
+<span style="font-size: 13px; color: #66637A">/ Projects / Lumen Coffee</span>
+<div style="flex-grow: 1"></div>
+<div style="display: flex; align-items: center; padding-left: 6px" aria-label="5 people viewing">
+<span class="av" style="background: #FFC233">PK</span><span class="av" style="background: #B9C3FF">AR</span><span class="av" style="background: #FFC9B8">RJ</span><span class="av" style="background: #BDEBE0">SM</span><span class="av" style="background: #1B1F4B; color: #fff">+1</span>
+</div>
+<button class="fbtn">Share with client</button>
+<button style="min-height: 40px; padding: 0 16px; border: 2px solid #1B1F4B; border-radius: 12px; background: {{accent}}; color: #fff; box-shadow: 3px 3px 0 #1B1F4B; font: 600 13px Inter, sans-serif; cursor: pointer">+ New task</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; justify-content: space-between">
+<div>
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><h1 class="h" style="margin: 0; font-size: 48px; letter-spacing: -0.045em; line-height: 1">Website rebuild<span style="color: {{accent}}">.</span></h1><span class="chip" style="background: #E4F4EF; color: #0E6B5C; font-size: 12px">On track</span><span class="chip" style="background: #FFF0E3; color: #2B3A9E; font-size: 12px">Client: Lumen Coffee</span></div>
+<div style="font-size: 13px; color: #66637A; margin-top: 6px">Lead: Priya K. · Due 30 January · Milestone: Design sign-off in 4 days</div>
+</div>
+</div>
+<nav aria-label="Project views" style="display: flex; gap: 22px; border-bottom: 1px solid #E6E2D9; flex-wrap: wrap">
+<a class="tab" href="#">Overview</a><a class="tab" href="#" style="color: #1B1F4B; font-weight: 600; border-bottom-color: #1B1F4B">Board</a><a class="tab" href="#">List</a><a class="tab" href="#">Timeline</a><a class="tab" href="Calendar.dc.html">Calendar</a><a class="tab" href="Whiteboard.dc.html">Whiteboards</a><a class="tab" href="#">Docs</a><a class="tab" href="Bugs.dc.html">QA &amp; Bugs</a><a class="tab" href="#">Files</a><a class="tab" href="#">Activity</a>
+</nav>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<button class="fbtn">Assignee: Anyone ▾</button><button class="fbtn">Labels ▾</button><button class="fbtn">Priority ▾</button><button class="fbtn">Swimlanes: None ▾</button><button class="fbtn">Client-visible only</button>
+<div style="flex-grow: 1"></div>
+<span style="font-size: 12px; color: #4D4A60; font-family: 'JetBrains Mono', monospace">15 TASKS · PRESS C TO CREATE</span>
+</div>
+<div style="overflow-x: auto; padding-bottom: 8px">
+<div style="display: grid; grid-template-columns: repeat(5, minmax(240px, 1fr)); gap: 14px; min-width: 1240px; align-items: start">
+<sc-for list="{{cols}}" as="c" hint-placeholder-count="5">
+<section style="background: #EAE5D9; border: 2px dashed #A8A08E; border-radius: 22px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px; padding: 2px 4px">
+<span style="width: 10px; height: 10px; border-radius: 3px; background: {{c.dot}}"></span>
+<h2 class="h" style="margin: 0; font-size: 17px; letter-spacing: -0.01em">{{c.name}}</h2>
+<span style="font-size: 12px; color: #66637A; font-weight: 600">{{c.count}}</span>
+<div style="flex-grow: 1"></div>
+<span style="font-size: 11px; color: #66637A">{{c.wip}}</span>
+</div>
+<sc-for list="{{c.cards}}" as="k" hint-placeholder-count="3">
+<article class="tcard" style="transform: {{k.rot}}; box-shadow: {{k.shadow}}; border-color: {{k.bc}}; opacity: {{k.op}}">
+<div style="display: flex; gap: 5px; flex-wrap: wrap">
+<span class="chip" style="background: {{k.lbg}}; color: {{k.lfg}}">{{k.label}}</span>
+<sc-if value="{{k.client}}" hint-placeholder-val="{{ false }}"><span class="chip" style="background: #1B1F4B; color: #FFC233">Client sees this</span></sc-if>
+</div>
+<div style="font-size: 14px; font-weight: 600; line-height: 1.35">{{k.title}}</div>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: #66637A">
+<span>{{k.sub}}</span><span>{{k.comments}} comments</span>
+<span style="margin-left: auto; font-weight: 600; color: {{k.dueColor}}">{{k.due}}</span>
+<span class="av" style="background: {{k.avbg}}; margin-left: 0">{{k.who}}</span>
+</div>
+</article>
+</sc-for>
+<button style="min-height: 40px; border: 2px dashed #1B1F4B; border-radius: 12px; background: transparent; font: 600 13px Inter, sans-serif; color: #4D4A60; cursor: pointer">+ Add card</button>
+</section>
+</sc-for>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#D9480F","options":["#D9480F","#0E7C6B","#E2492F","#1B1F4B"]},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const L = { Design: ['#FFF0E3', '#2B3A9E'], Dev: ['#E1EEFF', '#1D4FA8'], Copy: ['#FFF3C9', '#7A5A00'], Bug: ['#FFE4DD', '#B23A20'], QA: ['#E4F4EF', '#0E6B5C'] };
+    const A = { PK: '#FFC233', AR: '#B9C3FF', RJ: '#FFC9B8', SM: '#BDEBE0', NB: '#FFE08A' };
+    const k = (label, title, who, due, sub, comments, opts = {}) => ({
+      label, title, who, due, sub, comments, lbg: L[label][0], lfg: L[label][1], avbg: A[who],
+      client: !!opts.client, dueColor: opts.late ? '#C23A22' : '#66637A',
+      rot: opts.drag ? 'rotate(-2.5deg)' : 'none', shadow: opts.drag ? '8px 10px 0 #1B1F4B' : '3px 3px 0 #1B1F4B',
+      bc: '#1B1F4B', op: opts.done ? '0.7' : '1'
+    });
+    return {
+      accent: this.props.accent ?? '#D9480F',
+      cols: [
+        { name: 'Backlog', count: 3, wip: '', dot: '#9DA2C8', cards: [
+          k('Copy', 'Write About page story', 'NB', '8 Jan', '0/3', 1),
+          k('Dev', 'Set up analytics events', 'SM', '12 Jan', '0/4', 0),
+          k('Design', 'Loyalty card illustration set', 'RJ', '15 Jan', '0/2', 3)
+        ] },
+        { name: 'To do', count: 3, wip: '', dot: '#1D4FA8', cards: [
+          k('Design', 'Menu page mobile layout', 'RJ', 'Fri', '1/5', 4, { client: true }),
+          k('Dev', 'Store locator map component', 'SM', 'Mon', '0/3', 2),
+          k('Copy', 'Seasonal drinks descriptions', 'NB', 'Tue', '0/6', 0)
+        ] },
+        { name: 'In progress', count: 3, wip: 'WIP 3 / 4', dot: '#D9480F', cards: [
+          k('Design', 'Homepage hero, final version', 'PK', 'Overdue', '4/5', 9, { client: true, late: true, drag: true }),
+          k('Dev', 'Online ordering checkout flow', 'AR', 'Thu', '2/7', 5),
+          k('Bug', 'Safari: cart total not updating', 'SM', 'Today', '1/2', 3)
+        ] },
+        { name: 'Review', count: 2, wip: 'QA owns', dot: '#E2A400', cards: [
+          k('QA', 'Test run: checkout v1', 'AR', 'Today', '18/24', 6),
+          k('Design', 'Brand colour tokens', 'RJ', 'Wed', '3/3', 2, { client: true })
+        ] },
+        { name: 'Done', count: 3, wip: 'this week', dot: '#0E7C6B', cards: [
+          k('Dev', 'Headless CMS setup', 'SM', 'Done', '5/5', 4, { done: true }),
+          k('Design', 'Moodboard approved by client', 'PK', 'Done', '2/2', 7, { done: true, client: true }),
+          k('Copy', 'Sitemap and page list', 'NB', 'Done', '1/1', 1, { done: true })
+        ] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

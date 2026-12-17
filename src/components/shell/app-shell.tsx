@@ -1,0 +1,49 @@
+"use client";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { Dialog as D } from "radix-ui";
+import { Sidebar, type SidebarCounts } from "./sidebar";
+import { TopBar } from "./top-bar";
+
+export function AppShell({
+  user,
+  workspaceName,
+  counts,
+  canInvite,
+  children,
+}: {
+  user: { name: string; image: string | null; roleName: string };
+  workspaceName: string;
+  counts: SidebarCounts;
+  canInvite: boolean;
+  children: React.ReactNode;
+}) {
+  const [navOpen, setNavOpen] = useState(false);
+  const pathname = usePathname();
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- close mobile nav after navigating
+  useEffect(() => setNavOpen(false), [pathname]);
+
+  return (
+    <div className="flex min-h-screen">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 overflow-y-auto lg:block">
+        <Sidebar workspaceName={workspaceName} counts={counts} canInvite={canInvite} />
+      </aside>
+      <D.Root open={navOpen} onOpenChange={setNavOpen}>
+        <D.Portal>
+          <D.Overlay className="fixed inset-0 z-40 bg-[#1b1f4b]/40 lg:hidden" />
+          <D.Content className="fixed inset-y-0 left-0 z-50 w-72 overflow-y-auto lg:hidden">
+            <D.Title className="sr-only">Navigation</D.Title>
+            <D.Description className="sr-only">Main navigation</D.Description>
+            <Sidebar workspaceName={workspaceName} counts={counts} canInvite={canInvite} />
+          </D.Content>
+        </D.Portal>
+      </D.Root>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <TopBar user={user} onOpenNav={() => setNavOpen(true)} />
+        <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}

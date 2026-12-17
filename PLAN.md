@@ -1,0 +1,95 @@
+# कर्म थलो — Build plan
+
+Work platform for an agency/studio team (Aayatra theme). Source brief: `../team-studio-claude-code-prompt.md`.
+Approved screens: `docs/reference-screens/*.dc.html` (copied from the design canvas).
+
+Status legend: [x] done · [~] partly done · [ ] not started
+
+---
+
+## Phase 0 — Foundation
+
+- [x] P0-01 Next.js 16 (App Router, TS strict), pnpm, Tailwind v4, ESLint, Prettier
+- [x] P0-02 `docker-compose.yml`: Postgres 17 (port 5433), MinIO, Mailpit
+- [x] P0-03 `.env.example` documenting every variable
+- [x] P0-04 Drizzle setup, core schema, committed migrations
+- [x] P0-05 Better Auth: email + password, magic link (Mailpit in dev), Google OAuth when keys exist
+- [x] P0-06 Invite tokens table + accept-invite flow (full invite UI is Phase 1)
+- [x] P0-07 RBAC: `resource:action` permissions, default roles seeded, one `can()` helper, `requirePermission()` for server code
+- [x] P0-08 Permission-matrix unit tests, incl. cross-workspace read that must fail
+- [x] P0-09 Aayatra tokens (`src/styles/tokens.css`), Tailwind theme, light + dark
+- [x] P0-10 `/design` route showing every base component in light and dark
+- [x] P0-11 App shell: sidebar, top bar, Raise-emergency button, Cmd/Ctrl+K palette, single-key shortcuts (C, /, G H, ?)
+- [x] P0-12 Seed script: demo workspace, 8 staff with generated avatars, clients, projects with stages, tasks, bugs, leads, incident, announcement
+- [x] P0-13 Playwright happy path: sign in → dashboard
+- [x] P0-14 Husky pre-commit (lint, typecheck, unit tests) + GitHub Actions CI (lint, typecheck, unit, migrate, seed, build, E2E)
+
+**Phase 0 demo note (verified 18 Dec 2026):** 144 unit tests and 3 Playwright tests pass; `pnpm build` passes; invite link → new member lands on a scoped dashboard (no projects, no money).
+
+Demo: `docker compose up -d && pnpm i && pnpm db:migrate && pnpm db:seed && pnpm dev`, then sign in as `priya@karmathalo.test` / `demo-password-123`.
+
+## Phase 1 — People & photos
+- [ ] P1-01 Invite single + CSV, role/team/start date, rate limited
+- [ ] P1-02 Onboarding: name, photo upload + circle crop, timezone, working hours, emergency phone
+- [ ] P1-03 Signed uploads to MinIO; sharp resize to 64/128/256
+- [ ] P1-04 Welcome checklist
+- [ ] P1-05 Directory with photo cards, workload, skills
+- [ ] P1-06 Presence (online / meeting / leave / new)
+- [ ] P1-07 Deactivate + reassign open work
+
+## Phase 2 — Projects, stages & Kanban
+- [ ] P2-01 Portfolio page (cards / table)
+- [ ] P2-02 Project stages editor with step owners; owner-change notification
+- [ ] P2-03 Board (dnd-kit), list, table views; WIP limits, swimlanes, quick add
+- [ ] P2-04 Task side panel: description, checklist, dates, estimate, timer, deps, custom fields, attachments
+- [ ] P2-05 Comments with @mentions, activity log, My Work, saved views, recurring tasks, templates
+
+## Phase 3 — Home dashboard
+- [~] P3-01 Critical banner, greeting, portfolio numbers, running-projects table, team today, announcement — **built in Phase 0 on seeded data** so the shell has a real home page; finish with live tasks/meetings once Phases 2 and 4 land
+- [ ] P3-02 Member-scoped dashboard variant
+
+## Phase 4 — Calendar, meetings & client leads
+- [ ] P4-01 Layered calendar: day/week/month/agenda + Team view
+- [ ] P4-02 Client lead form, calendar row, "Leads this week" table, convert to client + project
+- [ ] P4-03 Meetings, availability, free/busy, ICS invites, reminders
+- [ ] P4-04 Booking links (public, no account), personal ICS feed
+
+## Phase 5 — Chat & emergency room
+- [ ] P5-01 Realtime server (Socket.IO) in docker-compose
+- [ ] P5-02 Channels, threads, DMs, presence, unread
+- [ ] P5-03 Incidents, @here alerts, acknowledgements, escalation via `Notifier` (Twilio behind interface), on-call rotation, checklist, post-mortem draft
+
+## Phase 6 — Bugs & QA
+- [ ] P6-01 Bug list with severity tiles + filters, detail panel
+- [ ] P6-02 Test cases, suites, runs; failed result → bug
+- [ ] P6-03 Critical bug → banner + one-click incident
+
+## Phase 7 — Notifications & automations
+- [ ] P7-01 Inbox, email, web push, preferences, digests (pg-boss)
+- [ ] P7-02 Automation builder (when → if → then)
+
+## Phase 8 — Whiteboards & docs
+- [ ] P8-01 Excalidraw + Yjs, templates, sticky → task
+- [ ] P8-02 Tiptap docs with co-editing, file library
+
+## Phase 9 — Client portal
+- [ ] P9-01 Client spaces, approvals, requests, current step, shared incident updates
+
+## Phase 10 — Ideas, reports & polish
+- [ ] P10-01 Ideas board, reports, Gantt, PWA, perf + a11y pass, README screenshots, prod Dockerfile, deploy guide
+
+---
+
+## Mocked / stubbed (no silent stubs)
+
+| Where | What | Real in |
+|---|---|---|
+| `src/server/email.ts` | Sends via SMTP to Mailpit in dev; Resend adapter not wired | Phase 7 |
+| Sidebar links to unbuilt modules | Open a "coming in phase X" page | Their phase |
+| Dashboard "My tasks today" / "Today's meetings" | Read from seeded tasks/meetings tables, no editing yet | Phases 2, 4 |
+| Presence | Stored column on membership, not live | Phase 1/5 |
+| Raise emergency button | Opens a dialog describing the Phase 5 flow | Phase 5 |
+| "C" shortcut / Create button | Go to /projects; quick-add task dialog comes with tasks | Phase 2 |
+| Day boundaries for "today" | Server-local time, not each user's own time zone | Phase 1 |
+| Sidebar critical-bug count | Workspace-wide; the dashboard banner is project-scoped | Phase 6 |
+| Ideas in seed | No ideas table yet | Phase 10 |

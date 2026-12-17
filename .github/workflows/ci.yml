@@ -1,0 +1,33 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: karma, POSTGRES_PASSWORD: karma, POSTGRES_DB: karma_thalo }
+        ports: ["5433:5432"]
+        options: --health-cmd "pg_isready -U karma" --health-interval 3s --health-retries 20
+    env:
+      DATABASE_URL: postgres://karma:karma@localhost:5433/karma_thalo
+      BETTER_AUTH_SECRET: ci-only-secret-not-used-anywhere-else-123456
+      BETTER_AUTH_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm db:migrate
+      - run: pnpm tsx scripts/seed.ts
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm build
+      - run: pnpm start & npx wait-on http://localhost:3000/sign-in && E2E_BASE_URL=http://localhost:3000 pnpm test:e2e
