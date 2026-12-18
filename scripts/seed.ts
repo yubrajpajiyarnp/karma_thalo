@@ -297,6 +297,8 @@ async function main() {
           // Priya's personal "today" list is seeded below; keep generated open tasks off today.
           assigneeId: U[assignee === "priya" && !done ? pr.members.find((m) => m !== "priya")! : assignee],
           priority: (["high", "medium", "low"] as const)[i % 3],
+          // On client projects, every third task is shown on the client's portal.
+          clientVisible: !!pr.client && i % 3 === 0,
           dueAt: done ? at(-30 + i) : at(3 + (i % 20)),
           position: i,
         };
@@ -453,7 +455,7 @@ async function main() {
   for (const [title, kind, startsAt, mins, location, who] of meetings) {
     const [m] = await db
       .insert(s.meeting)
-      .values({ workspaceId: W, title, kind, startsAt, endsAt: new Date(startsAt.getTime() + mins * 60_000), location, createdBy: U[who[0]]!, agenda: kind === "client" ? "1. Progress since last call\n2. Decisions needed\n3. Next steps" : null })
+      .values({ workspaceId: W, title, kind, startsAt, endsAt: new Date(startsAt.getTime() + mins * 60_000), location, createdBy: U[who[0]]!, clientId: title.startsWith("Lumen") ? C["Lumen Coffee"] : null, videoUrl: location === "Google Meet" ? "https://meet.google.com/abc-defg-hij" : null, agenda: kind === "client" ? "1. Progress since last call\n2. Decisions needed\n3. Next steps" : null })
       .returning({ id: s.meeting.id });
     await db.insert(s.meetingAttendee).values(who.map((k) => ({ meetingId: m!.id, userId: U[k]! })));
   }
@@ -618,6 +620,23 @@ async function main() {
     { workspaceId: W, projectId: null, title: "November retro", scene: { elements: [], skeleton: TEMPLATES.retro!.elements() }, createdBy: U.priya },
   ]);
 
+  // --- Phase 9: a client contact for Lumen Coffee, approvals and a request ---
+  const taraId = crypto.randomUUID();
+  U.tara = taraId;
+  await db.insert(s.user).values({ id: taraId, name: "Tara Lama", email: `tara@${DOMAIN}`, emailVerified: true, image: "/avatars/tara.svg", timezone: "Asia/Kathmandu", skills: [] });
+  await db.insert(s.account).values({ id: crypto.randomUUID(), accountId: taraId, providerId: "credential", userId: taraId, password: hash });
+  await db.insert(s.membership).values({ workspaceId: W, userId: taraId, roleId: roles.client, clientId: C["Lumen Coffee"], title: "Marketing lead, Lumen Coffee", presence: "offline" });
+  await db.insert(s.approval).values([
+    { workspaceId: W, projectId: P["Website rebuild"]!, title: "Homepage hero, final version", description: "Bigger type and the calmer cream background we talked about.", status: "pending", requestedBy: U.rina, createdAt: at(-1, 15) },
+    { workspaceId: W, projectId: P["Website rebuild"]!, title: "Brand colour tokens for the web", description: "Espresso, cream and the new copper accent.", status: "pending", requestedBy: U.priya, createdAt: at(0, 9) },
+    { workspaceId: W, projectId: P["Website rebuild"]!, title: "Sitemap and page list", status: "approved", requestedBy: U.priya, respondedBy: taraId, respondedAt: at(-6, 12), responseComment: "Looks right. Let's keep the wholesale page.", createdAt: at(-8, 10) },
+  ]);
+  const [reqTask] = await db
+    .insert(s.task)
+    .values({ workspaceId: W, projectId: P["Website rebuild"]!, statusId: ST["To do"]!, title: "[Client] Menu prices are out of date", description: "The oat milk flat white still shows the old price.", priority: "medium", clientVisible: true, createdBy: taraId })
+    .returning({ id: s.task.id });
+  await db.insert(s.clientRequest).values({ workspaceId: W, projectId: P["Website rebuild"]!, kind: "change", title: "Menu prices are out of date", body: "The oat milk flat white still shows the old price.", createdBy: taraId, taskId: reqTask!.id, createdAt: at(-2, 14) });
+
   // --- automations (Phase 7) ---
   await db.insert(s.automation).values([
     {
@@ -677,6 +696,7 @@ async function main() {
     `✓ ${people.length} staff, ${clientRows.length} clients, ${projects.length} projects, ${taskCount} tasks, ${bugs.length} bugs, 12 leads`,
   );
   console.log(`✓ Sign in: priya@${DOMAIN} / ${PASSWORD} (any staff key works: anika, arjun, rina, sam, rohan, maya, bikash)`);
+  console.log(`✓ Client portal: tara@${DOMAIN} / ${PASSWORD} (Lumen Coffee)`);
   console.log(`✓ Try an invite: ${process.env.BETTER_AUTH_URL ?? "http://localhost:3000"}/invite/${token}`);
 }
 

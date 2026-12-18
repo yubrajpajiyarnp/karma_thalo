@@ -74,8 +74,10 @@ Demo: `docker compose up -d && pnpm i && pnpm db:migrate && pnpm db:seed && pnpm
 - [x] P8-01 Excalidraw boards per project with live sync (scene merge over SSE, DECISIONS #17), presence, templates (brainstorm, retro, user flow, moodboard), sticky → task with links back, PNG/SVG export, read-only share links, client-visible flag
 - [x] P8-02 Tiptap docs with autosave, live updates and conflict choice (DECISIONS #24), version history with restore; file library with versions and client sharing (DECISIONS #25)
 
-## Phase 9 — Client portal
-- [ ] P9-01 Client spaces, approvals, requests, current step, shared incident updates
+## Phase 9 — Client portal ✓
+- [x] P9-01 Portal at `/portal` for client contacts: progress per project, milestone steps, approvals (approve / ask for changes with a note), bug / change / idea requests that land as `[Client]` tasks, client-visible files and boards, meetings with join links and a booking link, shared emergency updates, times in the viewer's timezone
+- [x] P9-02 Staff `/clients`: client list, detail with approvals, requests, contacts, invites for client contacts, emergency updates for the client, read-only portal preview (`/portal?client=…`)
+- [x] P9-03 Client contacts can't open staff pages (redirect to `/portal`) or any file that isn't shared with their client (DECISIONS #26, #27)
 
 ## Phase 10 — Ideas, reports & polish
 - [ ] P10-01 Ideas board, reports, Gantt, PWA, perf + a11y pass, README screenshots, prod Dockerfile, deploy guide

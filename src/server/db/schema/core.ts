@@ -104,6 +104,8 @@ export const invite = pgTable(
       .notNull()
       .references(() => role.id),
     teamId: text("team_id").references(() => team.id),
+    /** Set when inviting a client contact: they join as a guest of this client. */
+    clientId: text("client_id"),
     startDate: ts("start_date"),
     token: text("token").notNull().unique(),
     invitedBy: text("invited_by").references(() => user.id),

@@ -43,6 +43,13 @@
       "when": 1797599737129,
       "tag": "0005_grant_doc_edit",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797600440478,
+      "tag": "0006_client_invites",
+      "breakpoints": true
     }
   ]
 }

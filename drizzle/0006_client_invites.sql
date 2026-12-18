@@ -1,0 +1,1 @@
+ALTER TABLE "invite" ADD COLUMN "client_id" text;

@@ -13,6 +13,7 @@ export async function findOpenInvite(token: string) {
       roleId: s.invite.roleId,
       roleName: s.role.name,
       teamId: s.invite.teamId,
+      clientId: s.invite.clientId,
       startDate: s.invite.startDate,
     })
     .from(s.invite)
@@ -28,7 +29,7 @@ export async function acceptInvite(inv: NonNullable<Awaited<ReturnType<typeof fi
   await db.transaction(async (tx) => {
     await tx
       .insert(s.membership)
-      .values({ workspaceId: inv.workspaceId, userId, roleId: inv.roleId, startDate: inv.startDate ?? new Date() })
+      .values({ workspaceId: inv.workspaceId, userId, roleId: inv.roleId, clientId: inv.clientId ?? null, startDate: inv.startDate ?? new Date() })
       .onConflictDoNothing();
     if (inv.teamId) await tx.insert(s.teamMember).values({ teamId: inv.teamId, userId }).onConflictDoNothing();
     await tx.update(s.invite).set({ acceptedAt: new Date() }).where(eq(s.invite.id, inv.id));

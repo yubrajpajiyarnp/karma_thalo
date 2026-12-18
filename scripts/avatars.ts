@@ -38,7 +38,7 @@ ${hairPath}
 </svg>`;
 }
 
-export const STAFF_KEYS = ["anika", "priya", "arjun", "rina", "sam", "rohan", "maya", "bikash"];
+export const STAFF_KEYS = ["anika", "priya", "arjun", "rina", "sam", "rohan", "maya", "bikash", "tara"];
 
 if (import.meta.url === pathToFileURL(process.argv[1]!).href) {
   const dir = path.join(process.cwd(), "public/avatars");

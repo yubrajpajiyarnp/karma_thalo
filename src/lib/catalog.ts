@@ -13,12 +13,14 @@ export const NOTIFICATION_KINDS = [
   { kind: "bug", label: "Bugs", hint: "Bugs you reported or own change" },
   { kind: "critical_bug", label: "Critical bugs", hint: "A critical bug lands in your project" },
   { kind: "critical_project", label: "Projects at risk", hint: "A project you lead turns critical" },
+  { kind: "approval", label: "Client approvals", hint: "A client approves or asks for changes" },
+  { kind: "client_request", label: "Client requests", hint: "A client reports a bug, asks for a change or shares an idea" },
   { kind: "incident", label: "Emergencies", hint: "Always delivered, even in do-not-disturb" },
   { kind: "automation", label: "Automations", hint: "Messages sent by workspace automations" },
 ] as const;
 
 /** Kinds that email by default; the rest are in-app + push until someone opts in. */
-export const EMAIL_DEFAULT = new Set<string>(["assigned", "mentioned", "step_owner", "meeting", "lead_followup", "critical_bug", "incident"]);
+export const EMAIL_DEFAULT = new Set<string>(["assigned", "mentioned", "step_owner", "meeting", "lead_followup", "critical_bug", "incident", "approval"]);
 
 export const BUG_STATUSES = ["open", "in_progress", "fixed", "verified", "closed"] as const;
 export const SEVERITY_VALUES = ["critical", "high", "medium", "low"] as const;
