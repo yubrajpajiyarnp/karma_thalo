@@ -73,3 +73,47 @@ export function Kbd({ children }: { children: React.ReactNode }) {
     </kbd>
   );
 }
+
+export function Select({ className, ...props }: React.ComponentProps<"select">) {
+  return (
+    <select
+      className={cn(
+        "h-11 w-full rounded-[var(--radius-control)] border-2 border-outline bg-surface px-3 text-sm text-text",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
+  return (
+    <textarea
+      className={cn(
+        "min-h-24 w-full rounded-[var(--radius-control)] border-2 border-outline bg-surface px-3 py-2 text-sm text-text placeholder:text-muted",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export function FormMessage({ error, success }: { error?: string | null; success?: string | null }) {
+  if (error)
+    return (
+      <p role="alert" className="rounded-lg border-2 border-critical bg-tint px-3 py-2 text-sm font-medium text-critical-text">
+        {error}
+      </p>
+    );
+  if (success)
+    return (
+      <p role="status" className="rounded-lg border-2 border-success bg-success-bg px-3 py-2 text-sm font-medium text-success">
+        {success}
+      </p>
+    );
+  return null;
+}
+
+export function Empty({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <p className={cn("rounded-xl border-2 border-dashed border-line p-4 text-center text-sm text-muted", className)}>{children}</p>;
+}

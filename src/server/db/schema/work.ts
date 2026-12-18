@@ -103,6 +103,15 @@ export const task = pgTable(
     dueAt: ts("due_at"),
     clientVisible: boolean("client_visible").notNull().default(false),
     position: integer("position").notNull().default(0),
+    number: integer("number"), // human id per workspace (T-12)
+    parentId: text("parent_id"), // subtasks
+    startAt: ts("start_at"),
+    estimateMin: integer("estimate_min"),
+    checklist: jsonb("checklist").$type<{ id: string; text: string; done: boolean }[]>().notNull().default([]),
+    recurrence: text("recurrence"), // daily | weekly | monthly
+    customFields: jsonb("custom_fields").$type<Record<string, string>>().notNull().default({}),
+    completedAt: ts("completed_at"),
+    createdBy: text("created_by"),
     deletedAt: ts("deleted_at"),
     ...timestamps,
   },
@@ -164,6 +173,11 @@ export const meeting = pgTable("meeting", {
   location: text("location"),
   videoUrl: text("video_url"),
   clientId: text("client_id").references(() => client.id),
+  agenda: text("agenda"),
+  notes: text("notes"),
+  recurrence: text("recurrence"),
+  createdBy: text("created_by"),
+  externalAttendees: jsonb("external_attendees").$type<{ name: string; email: string }[]>().notNull().default([]),
   ...timestamps,
 });
 
@@ -193,6 +207,20 @@ export const incident = pgTable("incident", {
   projectId: text("project_id").references(() => project.id),
   bugId: text("bug_id").references(() => bug.id),
   clientId: text("client_id").references(() => client.id),
+  channelId: text("channel_id"),
+  description: text("description"),
+  checklist: jsonb("checklist")
+    .$type<{ id: string; text: string; done: boolean }[]>()
+    .notNull()
+    .default([
+      { id: "stop", text: "Stop the damage", done: false },
+      { id: "client", text: "Tell the client", done: false },
+      { id: "fix", text: "Fix the cause", done: false },
+      { id: "pm", text: "Write the post-mortem", done: false },
+    ]),
+  postmortemDocId: text("postmortem_doc_id"),
+  shareWithClient: boolean("share_with_client").notNull().default(false),
+  raisedBy: text("raised_by"),
   timeline: jsonb("timeline").$type<{ at: string; by: string; text: string }[]>().notNull().default([]),
   startedAt: ts("started_at").notNull().defaultNow(),
   resolvedAt: ts("resolved_at"),

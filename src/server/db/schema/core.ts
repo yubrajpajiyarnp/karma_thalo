@@ -63,6 +63,8 @@ export const membership = pgTable(
     presence: presenceEnum("presence").notNull().default("offline"),
     active: boolean("active").notNull().default(true),
     clientId: text("client_id"), // set for Client (guest) members; FK added in work.ts relations
+    onboardedAt: ts("onboarded_at"),
+    checklist: jsonb("checklist").$type<Record<string, boolean>>().notNull().default({}),
     ...timestamps,
   },
   (t) => [uniqueIndex("membership_ws_user").on(t.workspaceId, t.userId), index("membership_user").on(t.userId)],

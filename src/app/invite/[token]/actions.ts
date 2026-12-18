@@ -34,5 +34,5 @@ export async function acceptInviteAction(form: FormData) {
     );
   }
   await acceptInvite(inv, userId);
-  redirect("/"); // TODO(phase-1): onboarding (photo crop, time zone, working hours, emergency phone, checklist)
+  redirect("/onboarding");
 }

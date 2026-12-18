@@ -2,6 +2,7 @@ import {
   Bug,
   CalendarDays,
   ClipboardCheck,
+  Contact,
   FolderKanban,
   Home,
   Inbox,
@@ -30,6 +31,7 @@ export const NAV: NavItem[] = [
     blurb: "Meetings, due dates, leave and client leads, with a Team view.",
   },
   { href: "/projects", label: "Projects", icon: FolderKanban, phase: 2, blurb: "Portfolio, stages with owners, boards and timelines." },
+  { href: "/people", label: "People", icon: Contact, phase: 1, blurb: "Directory with photos, roles, teams, workload and skills." },
   { href: "/clients", label: "Clients", icon: Users, phase: 9, blurb: "Client spaces, approvals and requests." },
   {
     href: "/whiteboards",

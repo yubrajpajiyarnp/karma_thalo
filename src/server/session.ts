@@ -71,3 +71,10 @@ export async function requirePermission(action: Permission, resource?: Omit<Reso
   assertCan(me, action, resource ? { workspaceId: resource.workspaceId ?? me.workspaceId, ...resource } : undefined);
   return me;
 }
+
+/** For pages: redirect to /forbidden instead of throwing (error messages are hidden in production). */
+export async function requirePagePermission(action: Permission) {
+  const me = await getCurrentMember();
+  if (!me.permissions.has(action)) redirect("/forbidden");
+  return me;
+}
