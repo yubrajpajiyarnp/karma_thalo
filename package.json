@@ -16,7 +16,9 @@
     "test:e2e": "playwright test",
     "format": "prettier --write .",
     "prepare": "husky",
-    "vapid": "tsx scripts/vapid.ts"
+    "vapid": "tsx scripts/vapid.ts",
+    "email:test": "tsx --env-file=.env scripts/send-test-email.ts",
+    "test-email": "tsx --env-file=.env scripts/send-test-email.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1193.0",
