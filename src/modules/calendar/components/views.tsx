@@ -207,7 +207,8 @@ export function TeamGrid({ days, events, people, now }: { days: Date[]; events: 
           <div className="flex items-center gap-2 px-3 py-2">
             <span className="size-2.5 rounded-full bg-marigold ring-2 ring-outline" />
             <span className="font-semibold">Client leads</span>
-            <span className="font-mono text-xs text-muted">{leads.length}</span>
+            {/* Full-strength text: muted ink on the dark warning tint is below 4.5:1. */}
+            <span className="font-mono text-xs">{leads.length}</span>
           </div>
           {days.map((d) => (
             <div key={d.toISOString()} className="flex flex-col gap-1 border-l border-line p-1.5">
