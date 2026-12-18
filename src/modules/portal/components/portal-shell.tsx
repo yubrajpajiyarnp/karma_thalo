@@ -30,7 +30,7 @@ export function PortalShell({ clientName, workspaceName, user, preview, children
       <header className="border-b-2 border-outline bg-surface">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-4 py-3 sm:px-6">
           <Link href={`/portal${q}`} className="flex items-center gap-2">
-            <span className="grid size-9 place-items-center rounded-[10px] border-2 border-outline bg-marigold font-display font-bold" aria-hidden>
+            <span className="grid size-9 place-items-center rounded-[10px] border-2 border-outline bg-marigold text-on-marigold font-display font-bold" aria-hidden>
               {clientName.slice(0, 1)}
             </span>
             <span className="font-display text-lg font-bold">{clientName}</span>

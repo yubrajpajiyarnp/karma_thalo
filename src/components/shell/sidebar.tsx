@@ -45,8 +45,9 @@ export function Sidebar({ workspaceName, counts, canInvite }: { workspaceName: s
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-sm transition-colors",
-                  active ? "bg-marigold font-semibold text-on-marigold" : "hover:bg-sidebar-hover hover:text-white",
+                  "flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-sm",
+                  // No colour transition on the active item: it must show full contrast the moment the page lands.
+                  active ? "bg-marigold font-semibold text-on-marigold" : "transition-colors hover:bg-sidebar-hover hover:text-white",
                 )}
               >
                 <Icon className="size-4 shrink-0" aria-hidden />

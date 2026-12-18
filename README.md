@@ -1,12 +1,20 @@
 # कर्म थलो
 
-The whole studio in one place: projects with stages and owners, a live portfolio dashboard, bugs, calendar and client leads, chat with a one-tap emergency room, client portal, whiteboards and alerts. Aayatra theme.
+The whole studio in one place: projects with stages and owners, a live portfolio dashboard, Kanban boards and timelines, bugs and QA, a shared calendar with client leads and booking links, team chat with a one-tap **emergency room**, whiteboards, docs and files, a client portal with approvals, an ideas board, reports, and alerts for everything. Aayatra theme, light and dark, works on a phone and installs as an app.
 
-Status: **Phase 0 (foundation) done**, with the home dashboard built early on seeded data. See [PLAN.md](PLAN.md) for every phase and [DECISIONS.md](DECISIONS.md) for why things are the way they are.
+![Home dashboard](docs/screenshots/dashboard.png)
 
-## Run it
+| | |
+|---|---|
+| ![Project board](docs/screenshots/board.png) | ![Reports](docs/screenshots/reports.png) |
+| ![Client portal](docs/screenshots/portal.png) | ![Ideas board](docs/screenshots/ideas.png) |
+| ![Dark mode](docs/screenshots/dashboard-dark.png) | ![Team chat](docs/screenshots/chat.png) |
 
-Needs Node 22+, pnpm 10, Docker.
+<img src="docs/screenshots/mobile-home.png" alt="Home on a phone" width="260">
+
+## Run it locally
+
+Needs Node 22+, pnpm 10 and Docker.
 
 ```bash
 cp .env.example .env          # then set BETTER_AUTH_SECRET (openssl rand -base64 32)
@@ -17,16 +25,38 @@ pnpm db:seed                  # demo workspace; prints an invite link to try
 pnpm dev                      # http://localhost:3000
 ```
 
-Sign in as `priya@karmathalo.test` / `demo-password-123` (Admin). Other demo staff use the same password: `anika` (Owner), `arjun` (PM), `maya` (Sales), `bikash` (QA), `rina`, `sam`, `rohan` (Members), all `@karmathalo.test`. Magic-link emails land in Mailpit at http://localhost:8025.
+Demo sign-ins all use the password `demo-password-123`:
 
-## What works now
+| Who | Email | Role |
+|---|---|---|
+| Priya | `priya@karmathalo.test` | Admin |
+| Anika | `anika@karmathalo.test` | Owner |
+| Arjun | `arjun@karmathalo.test` | Project manager |
+| Maya | `maya@karmathalo.test` | Sales |
+| Bikash | `bikash@karmathalo.test` | QA |
+| Rina, Sam, Rohan | `rina@…`, `sam@…`, `rohan@…` | Members |
+| Tara (Lumen Coffee) | `tara@karmathalo.test` | Client: sees only the client portal |
 
-- Email + password and magic-link sign-in; Google appears when `GOOGLE_CLIENT_ID/SECRET` are set (read at build time for the static sign-in page).
-- Invite links: `/invite/<token>` creates the account and membership with the invited role.
-- Roles and permissions as data, one `can()` check, 144 permission-matrix tests including cross-workspace reads.
-- App shell: sidebar, top bar, Raise-emergency button, ⌘K / Ctrl+K palette, shortcuts (`/`, `C`, `G` then `H`, `?`), light/dark mode, mobile nav.
-- Home dashboard: critical banner, portfolio numbers, running projects with current step and step owner, my tasks today, today's meetings, team today, pinned announcement with high fives. Members see only their projects; project value only shows to Owner, Admin, PM and Sales.
-- `/design`: every base component in light and dark.
+**Email in development goes to Mailpit, http://localhost:8025**: invites, password resets, magic links, meeting invites, reminders and digests all land there, and nothing reaches real inboxes. To send real email, set SMTP or Resend (see [docs/deploy.md#email](docs/deploy.md#email)), then use **Settings → Notifications → Send me a test email**.
+
+## What's in it
+
+- **Home**: critical banner, portfolio numbers and value, running projects with the current step and its owner, my tasks today (in my own time zone), today's meetings, who's in, announcements with high fives.
+- **Projects**: stages with owners, Kanban with WIP limits, list, table, timeline (Gantt with dependencies), calendar, files, activity; templates, subtasks, checklists, time tracking, saved views.
+- **People**: directory with photos, roles, teams, workload and skills; invites in under a minute; presence that follows the calendar (in a meeting, on leave); per-person track record.
+- **Calendar**: team calendar, meetings with `.ics` invites and reminders, recurring events, leave, client leads with follow-ups, public booking links.
+- **Chat**: channels, threads, DMs, mentions, and the emergency room: one tap raises an incident, alerts everyone, escalates if nobody acknowledges (SMS / calls when Twilio is configured).
+- **Bugs & QA**: severity tiles, filters, CSV export, test cases, suites and runs; a failed test opens a prefilled bug.
+- **Whiteboards & docs**: Excalidraw boards with live sync, templates, sticky → task, share links; Tiptap docs with autosave, version history and conflict handling; a file library with versions.
+- **Client portal**: progress and milestones, approvals, bug / change / idea requests that become tasks, shared files, boards, meetings and emergency updates. Clients never see internal comments or other clients.
+- **Ideas**: vote, move through New → Under review → Planned → Shipped / Parked, turn into a task or a project.
+- **Reports**: throughput, cycle time, workload and overdue by person, burndown per project, time logged by client and project, project value by state, lead pipeline, bugs by severity, emergencies and time to resolve. Every section exports CSV.
+- **Notifications**: inbox, live toasts, email, browser push, per-kind preferences, do-not-disturb, daily or weekly digests, an automation builder, and an audit log.
+- **Everywhere**: ⌘K / Ctrl+K palette and shortcuts, light and dark mode, phone layouts, installable app (PWA) with an offline page, WCAG AA contrast checked automatically.
+
+## Deploy
+
+See **[docs/deploy.md](docs/deploy.md)**: a VPS with Docker (recommended: `docker-compose.prod.yml`, migrations on start, `create-owner` for the first account, Caddy for HTTPS), or Vercel + Neon / Supabase.
 
 ## Scripts
 
@@ -34,19 +64,26 @@ Sign in as `priya@karmathalo.test` / `demo-password-123` (Admin). Other demo sta
 |---|---|
 | `pnpm dev` / `pnpm build` / `pnpm start` | Next.js |
 | `pnpm db:generate` / `pnpm db:migrate` | Drizzle migrations (committed in `drizzle/`) |
-| `pnpm db:seed` | Reset + seed the demo workspace |
+| `pnpm db:seed` | Reset and seed the demo workspace |
 | `pnpm test` | Vitest unit tests |
-| `pnpm test:e2e` | Playwright (needs a seeded DB) |
-| `pnpm lint` / `pnpm typecheck` / `pnpm format` | Quality gates (also run by the pre-commit hook and CI) |
+| `pnpm test:e2e` | Playwright end-to-end and accessibility tests (needs the dev server, a seeded DB and Mailpit) |
+| `pnpm lint` / `pnpm typecheck` / `pnpm format` | Quality gates (also run by the pre-commit hook) |
+| `pnpm vapid` | Generate a web-push key pair |
+| `pnpm tsx scripts/icons.ts` / `scripts/avatars.ts` | Regenerate app icons / demo avatars |
 
 ## Layout
 
 ```
-src/app/              routes: (app) signed-in shell, (auth) sign-in, invite, design
-src/modules/<module>/ components, server (queries, actions), tests per module
-src/components/ui/    shared UI (Aayatra theme)
-src/components/shell/ sidebar, top bar, command palette
-src/server/           db + schema, auth, session, rbac, email
-src/styles/tokens.css all colour tokens
-docs/                 design-system.md, reference-screens/ (approved designs)
+src/app/               routes: (app) signed-in shell, (auth) sign-in and password reset, portal, invite, book, share
+src/modules/<module>/  components and server code (queries, actions) per module
+src/components/ui/     shared UI (Aayatra theme)
+src/components/shell/  sidebar, top bar, command palette, toasts
+src/lib/               pure helpers (tested): permissions maths, schedules, reports, scenes, CSV
+src/server/            db + schema, auth, session, rbac, email, realtime, jobs
+src/styles/tokens.css  all colour tokens
+drizzle/               SQL migrations
+scripts/               seed, migrate, create-owner, icons, avatars, vapid
+docs/                  deploy guide, design system, screenshots
 ```
+
+[PLAN.md](PLAN.md) lists every phase and what's deliberately stubbed; [DECISIONS.md](DECISIONS.md) explains why things are the way they are.

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Mail, Phone, UserPlus } from "lucide-react";
+import { LineChart, Mail, Phone, UserPlus } from "lucide-react";
 import { Avatar, PRESENCE } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
@@ -16,6 +16,7 @@ export default async function PeoplePage({ searchParams }: PageProps<"/people">)
   const me = await requirePagePermission("people:view");
   const { show } = await searchParams;
   const canManage = can(me, "people:manage");
+  const seesRecords = can(me, "report:view");
   const [people, { roles }] = await Promise.all([listPeople(me, { includeInactive: canManage && show === "all" }), listRolesAndTeams(me.workspaceId)]);
   const active = people.filter((p) => p.active);
   const maxLoad = Math.max(8, ...people.map((p) => p.openTasks));
@@ -74,6 +75,11 @@ export default async function PeoplePage({ searchParams }: PageProps<"/people">)
                 <a href={`tel:${p.phone.replace(/\s/g, "")}`} className="inline-flex items-center gap-1 hover:underline">
                   <Phone className="size-3.5" /> Call
                 </a>
+              )}
+              {(seesRecords || p.id === me.userId) && (
+                <Link href={`/reports/people/${p.id}`} className="inline-flex items-center gap-1 hover:underline">
+                  <LineChart className="size-3.5" /> Track record
+                </Link>
               )}
               <span className="font-mono text-xs text-muted">
                 {p.timezone} · {p.workingHours.start}–{p.workingHours.end} · {PRESENCE[p.presence].label}

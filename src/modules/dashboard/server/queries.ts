@@ -1,3 +1,4 @@
+import { endOfLocalDay } from "@/lib/schedule";
 import "server-only";
 import { and, asc, eq, gte, inArray, isNotNull, isNull, lte, ne, or, sql } from "drizzle-orm";
 import { occurrences } from "@/modules/calendar/range";
@@ -148,9 +149,9 @@ export async function getDashboard(me: CurrentMember, now = new Date()) {
   };
 
   // My tasks: open, due by end of today (overdue included).
-  const endOfToday = new Date(now);
-  // TODO(phase-10): use the member's own time zone (user.timezone); server-local for now.
-  endOfToday.setHours(23, 59, 59, 999);
+  // "Today" ends at midnight in the member's own time zone.
+  const [tzRow] = await db.select({ tz: s.user.timezone }).from(s.user).where(eq(s.user.id, me.userId));
+  const endOfToday = endOfLocalDay(new Date(now), tzRow?.tz || "UTC");
   const myTasks = await db
     .select({
       id: s.task.id,
@@ -253,12 +254,19 @@ export async function getDashboard(me: CurrentMember, now = new Date()) {
   };
 }
 
+/** Same project scope as the dashboard banner: all bugs with view_all, else bugs on my projects or on no project. */
+function bugScope(me: CurrentMember) {
+  if (can(me, "project:view_all")) return undefined;
+  const ids = [...(me.projectIds ?? [])];
+  return ids.length ? or(inArray(s.bug.projectId, ids), isNull(s.bug.projectId)) : isNull(s.bug.projectId);
+}
+
 export async function getSidebarCounts(me: CurrentMember) {
   const [[bugs], [incidents], [inbox]] = await Promise.all([
     db
       .select({ n: sql<number>`count(*)::int` })
       .from(s.bug)
-      .where(and(eq(s.bug.workspaceId, me.workspaceId), eq(s.bug.severity, "critical"), inArray(s.bug.status, ["open", "in_progress"]))),
+      .where(and(eq(s.bug.workspaceId, me.workspaceId), eq(s.bug.severity, "critical"), inArray(s.bug.status, ["open", "in_progress"]), bugScope(me))),
     db
       .select({ n: sql<number>`count(*)::int` })
       .from(s.incident)

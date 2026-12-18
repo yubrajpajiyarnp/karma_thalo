@@ -3,7 +3,9 @@
 :root,
 .light {
   --ink: #1b1f4b;
-  --accent: #d9480f;
+  --accent: #c2410c; /* 5.2:1 with white text, 4.6:1 as text on ground (WCAG AA) */
+  --accent-text: #c2410c;
+  --chart: #d9480f; /* single-series marks; validated ≥3:1 on surface */
   --on-accent: #ffffff;
   --marigold: #ffc233;
   --on-marigold: #1b1f4b;
@@ -55,4 +57,6 @@
   --sidebar: #0d0f26;
   --sidebar-hover: #1f2350;
   --focus: #ffc233;
+  --accent-text: #ff8a4c; /* accent as text on dark surfaces: 6.7:1 */
+  --chart: #f2692a; /* dark step, validated against #1b1f4b */
 }

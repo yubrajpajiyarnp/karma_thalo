@@ -1,6 +1,23 @@
-// कर्म थलो service worker: web push now; offline shell comes with the PWA work (Phase 10).
-self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+// कर्म थलो service worker: web push, and a friendly offline page for navigations.
+// App data is never cached: every screen is per-person and permission-scoped (DECISIONS #31).
+const CACHE = "kt-offline-v1";
+const OFFLINE = ["/offline.html", "/icon-192.png"];
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(OFFLINE)).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", (e) => {
+  e.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+self.addEventListener("fetch", (event) => {
+  if (event.request.mode !== "navigate") return;
+  event.respondWith(fetch(event.request).catch(() => caches.match("/offline.html")));
+});
 
 self.addEventListener("push", (event) => {
   let data = {};

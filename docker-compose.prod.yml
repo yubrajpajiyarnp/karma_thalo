@@ -1,0 +1,41 @@
+# Single-server production: app + Postgres + S3-compatible storage. Put a TLS proxy in front
+# (Caddy example in docs/deploy.md). Secrets come from .env.production (never committed).
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+name: karma-thalo-prod
+services:
+  app:
+    build: .
+    image: karma-thalo:latest
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      DATABASE_URL: postgres://karma:${POSTGRES_PASSWORD}@postgres:5432/karma_thalo
+      S3_ENDPOINT: ${S3_ENDPOINT:-http://storage:9000}
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: karma
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.production}
+      POSTGRES_DB: karma_thalo
+      TZ: UTC
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U karma -d karma_thalo"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  # Remove this service if you use R2 / S3 / any hosted S3 and point S3_* at it instead.
+  storage:
+    image: rustfs/rustfs:latest
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY}
+    volumes: [storagedata:/data]
+volumes:
+  pgdata:
+  storagedata:

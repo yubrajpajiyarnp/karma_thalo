@@ -50,6 +50,13 @@
       "when": 1797600440478,
       "tag": "0006_client_invites",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797601161082,
+      "tag": "0007_phase10_presence",
+      "breakpoints": true
     }
   ]
 }

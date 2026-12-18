@@ -84,7 +84,7 @@ export default async function PortalHome({ searchParams }: PageProps<"/portal">)
             {h.projects.length > 1 && (
               <nav aria-label="Your projects" className="flex flex-wrap gap-1.5 text-sm">
                 {h.projects.map((p) => (
-                  <Link key={p.id} href={`/portal?${q}project=${p.id}`} className={cn("rounded-full border-2 border-outline px-3 py-1", p.id === h.project!.id ? "bg-marigold" : "bg-surface")}>
+                  <Link key={p.id} href={`/portal?${q}project=${p.id}`} className={cn("rounded-full border-2 border-outline px-3 py-1", p.id === h.project!.id ? "bg-marigold text-on-marigold" : "bg-surface")}>
                     {p.name} · {p.completion}%
                   </Link>
                 ))}
@@ -133,7 +133,7 @@ export default async function PortalHome({ searchParams }: PageProps<"/portal">)
                 <CardTitle>Next meeting</CardTitle>
                 {h.nextMeeting ? (
                   <div className="flex items-start gap-4">
-                    <span className="grid w-14 shrink-0 place-items-center rounded-[var(--radius-control)] border-2 border-outline bg-marigold py-1.5 text-center leading-tight">
+                    <span className="grid w-14 shrink-0 place-items-center rounded-[var(--radius-control)] border-2 border-outline bg-marigold text-on-marigold py-1.5 text-center leading-tight">
                       <span className="label-mono">{f.month.format(h.nextMeeting.startsAt)}</span>
                       <span className="font-display text-2xl font-bold">{f.dom.format(h.nextMeeting.startsAt)}</span>
                     </span>

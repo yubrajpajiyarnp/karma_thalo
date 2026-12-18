@@ -11,6 +11,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except auth pages, invite links, public booking pages, calendar feeds, the design page, API auth, static files.
-  matcher: ["/((?!sign-in|invite|design|no-workspace|book/|share/|api/auth|api/calendar/feed|_next|favicon.ico|sw\\.js|manifest\\.webmanifest|avatars|.*\\.(?:svg|png|jpg|webp|ico)$).*)"],
+  // Everything except auth pages (sign-in, password reset), invite links, public booking pages, calendar feeds, the design page, API auth, static files.
+  matcher: ["/((?!sign-in|forgot-password|reset-password|invite|design|no-workspace|book/|share/|api/auth|api/health|api/calendar/feed|_next|favicon.ico|sw\\.js|offline\\.html|manifest\\.webmanifest|icon\\.svg|avatars|.*\\.(?:svg|png|jpg|webp|ico)$).*)"],
 };

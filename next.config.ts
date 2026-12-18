@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 // cacheComponents is off on purpose: see DECISIONS.md #2.
 const nextConfig: NextConfig = {
+  // Self-contained server bundle for the production Docker image (see Dockerfile, docs/deploy.md).
+  output: "standalone",
   experimental: {
     // Uploads (bug screenshots, library files, whiteboard scenes) go through server actions.
     // Each file is still checked against MAX_UPLOAD_BYTES (10 MB) on the server. DECISIONS #23.

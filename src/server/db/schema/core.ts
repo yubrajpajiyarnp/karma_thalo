@@ -61,6 +61,8 @@ export const membership = pgTable(
     title: text("title"),
     startDate: ts("start_date"),
     presence: presenceEnum("presence").notNull().default("offline"),
+    /** True when the calendar set `presence` (meeting or leave); a manual choice clears it. */
+    presenceAuto: boolean("presence_auto").notNull().default(false),
     active: boolean("active").notNull().default(true),
     clientId: text("client_id"), // set for Client (guest) members; FK added in work.ts relations
     onboardedAt: ts("onboarded_at"),

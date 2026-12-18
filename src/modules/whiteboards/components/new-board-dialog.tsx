@@ -62,7 +62,7 @@ export function NewBoardDialog({ projects, defaultProjectId }: { projects: { id:
                   role="radio"
                   aria-checked={tpl === k}
                   onClick={() => setTpl(k)}
-                  className={cn("rounded-[var(--radius-control)] border-2 border-outline p-3 text-left", tpl === k ? "bg-marigold shadow-hard-sm" : "bg-surface hover:bg-tint")}
+                  className={cn("rounded-[var(--radius-control)] border-2 border-outline p-3 text-left", tpl === k ? "bg-marigold text-on-marigold shadow-hard-sm" : "bg-surface hover:bg-tint")}
                 >
                   <span className="block font-semibold">{t.label}</span>
                   <span className="block text-xs text-muted">{t.hint}</span>

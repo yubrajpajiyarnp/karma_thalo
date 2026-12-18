@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { RegisterSw } from "@/components/shell/register-sw";
 import { Inter, JetBrains_Mono, Noto_Sans_Devanagari, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
@@ -11,6 +12,15 @@ const deva = Noto_Sans_Devanagari({ variable: "--font-deva", subsets: ["devanaga
 export const metadata: Metadata = {
   title: { default: "कर्म थलो", template: "%s · कर्म थलो" },
   description: "Projects, people, clients and emergencies: the whole studio in one place.",
+  appleWebApp: { capable: true, title: "कर्म थलो", statusBarStyle: "black-translucent" },
+  icons: { apple: "/apple-touch-icon.png" },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f2ea" },
+    { media: "(prefers-color-scheme: dark)", color: "#12142f" },
+  ],
 };
 
 // Applies the saved theme before paint, so dark mode never flashes light.
@@ -26,7 +36,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        {children}
+        <RegisterSw />
+      </body>
     </html>
   );
 }

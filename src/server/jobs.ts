@@ -41,6 +41,7 @@ export async function ensureJobs() {
     // Import job modules here so they register themselves.
     await import("@/modules/incidents/server/escalation");
     await import("./reminders");
+    await import("./presence");
   }
   const fresh = [...state.registry.values()].filter((j) => !state.running.has(j.name));
   for (const job of fresh) {

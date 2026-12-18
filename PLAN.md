@@ -79,8 +79,15 @@ Demo: `docker compose up -d && pnpm i && pnpm db:migrate && pnpm db:seed && pnpm
 - [x] P9-02 Staff `/clients`: client list, detail with approvals, requests, contacts, invites for client contacts, emergency updates for the client, read-only portal preview (`/portal?client=…`)
 - [x] P9-03 Client contacts can't open staff pages (redirect to `/portal`) or any file that isn't shared with their client (DECISIONS #26, #27)
 
-## Phase 10 — Ideas, reports & polish
-- [ ] P10-01 Ideas board, reports, Gantt, PWA, perf + a11y pass, README screenshots, prod Dockerfile, deploy guide
+## Phase 10 — Ideas, reports & polish ✓
+- [x] P10-01 Ideas board: votes, New → Under review → Planned → Shipped / Parked, turn into a task or project (DECISIONS #30)
+- [x] P10-02 Reports: throughput, cycle time, workload / overdue, burndown per project, time by client and project, value by state, lead pipeline, bugs by severity (small multiples), emergencies; CSV per section (logged); per-person track record (DECISIONS #29)
+- [x] P10-03 Timeline / Gantt (built with projects in Phase 2), dark mode (Phase 0) — re-checked
+- [x] P10-04 PWA: manifest, icons, service worker with offline page (DECISIONS #31)
+- [x] P10-05 Accessibility pass: axe scan of 15 staff screens in light + dark and the portal, all serious issues fixed (accent deepened to AA, DECISIONS #32); responsive pass at 390 px with a test
+- [x] P10-06 Stubs closed: "today" in each member's time zone, calendar-driven presence (DECISIONS #28), project-scoped sidebar critical count
+- [x] P10-07 Password reset by email; email delivery card with a test send
+- [x] P10-08 Production Dockerfile (standalone), `docker-compose.prod.yml`, migrations on start, `create-owner`, `/api/health`, deploy guide, README with screenshots (DECISIONS #33)
 
 ---
 
@@ -88,9 +95,7 @@ Demo: `docker compose up -d && pnpm i && pnpm db:migrate && pnpm db:seed && pnpm
 
 | Where | What | Real in |
 |---|---|---|
-| Web push icon | Service worker points at `/icon-192.png`, added with the PWA work | Phase 10 |
-| Sidebar links to unbuilt modules | Open a "coming in phase X" page | Their phase |
-| Presence | People set their own status; not derived from activity or the calendar | Phase 10 |
-| Day boundaries for "today" on the dashboard | Server-local time, not each user's own time zone | Phase 10 |
 | SMS and phone escalation | Logged to the console and the incident timeline until Twilio keys are set | When keys exist |
-| Sidebar critical-bug count | Workspace-wide; the dashboard banner is project-scoped | Phase 10 |
+| Real email delivery | Dev mail goes to Mailpit; production needs SMTP or Resend settings (docs/deploy.md#email) | At deploy |
+| Background jobs on serverless | Jobs run inside a long-running server; a Vercel deploy would need an external cron (docs/deploy.md) | If deployed serverless |
+| Presence "offline" | Presence follows the calendar and manual choice; it isn't set from browser inactivity | Later |

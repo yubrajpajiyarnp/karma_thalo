@@ -88,7 +88,7 @@ export default async function AuditPage({ searchParams }: PageProps<"/settings/a
             ))}
           </select>
         </label>
-        <button className="h-9 rounded-[var(--radius-control)] border-2 border-outline bg-marigold px-4 text-sm font-semibold">Filter</button>
+        <button className="h-9 rounded-[var(--radius-control)] border-2 border-outline bg-marigold text-on-marigold px-4 text-sm font-semibold">Filter</button>
         {(type || actor) && (
           <Link href="/settings/audit" className="h-9 px-2 text-sm leading-9 font-semibold underline">
             Clear

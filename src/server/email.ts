@@ -43,6 +43,23 @@ class ResendMailer implements Mailer {
 
 const mailer: Mailer = process.env.RESEND_API_KEY ? new ResendMailer(process.env.RESEND_API_KEY) : new SmtpMailer();
 
+/**
+ * Where email goes. "catcher" = a local test inbox such as Mailpit (nothing reaches real people);
+ * "smtp" / "resend" = real delivery. Never includes credentials.
+ */
+export function emailTransport(): { kind: "resend" | "smtp" | "catcher"; host: string | null; from: string } {
+  if (process.env.RESEND_API_KEY) return { kind: "resend", host: "api.resend.com", from: FROM };
+  const host = process.env.SMTP_HOST ?? "localhost";
+  const port = Number(process.env.SMTP_PORT ?? 1025);
+  const local = ["localhost", "127.0.0.1", "mailpit"].includes(host) && port === 1025;
+  return { kind: local ? "catcher" : "smtp", host: `${host}:${port}`, from: FROM };
+}
+
+/** Like sendEmail but reports failure, for the "send a test email" button. */
+export async function sendEmailOrThrow(msg: EmailMessage) {
+  await mailer.send(msg);
+}
+
 /** `ics` attaches a calendar invite (mail clients show Accept / Decline for METHOD:REQUEST). */
 export async function sendEmail(msg: EmailMessage) {
   try {

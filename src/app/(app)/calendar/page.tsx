@@ -78,7 +78,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[240px_1fr]">
         <aside className="flex flex-col gap-5">
           <Card className="p-4">
             <CalendarFilters layers={layers} teams={filters.teams} projects={filters.projects} teamId={teamId} projectId={projectId} canSeeLeads={canLeads} />
@@ -165,7 +165,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
       </div>
 
       {canLeads && (
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           {can(me, "lead:edit") && (
             <Card id="add-lead" className="scroll-mt-24">
               <CardTitle>Add a client lead</CardTitle>

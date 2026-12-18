@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { matches } from "./catalog";
-import { digestDue, localParts } from "./schedule";
+import { digestDue, endOfLocalDay, localParts, zoneOffset } from "./schedule";
 
 describe("localParts", () => {
   it("reads the hour and weekday in the person's zone", () => {
@@ -42,4 +42,22 @@ describe("automation conditions", () => {
     expect(matches(c, { severity: "critical", status: "fixed" })).toBe(false);
   });
   it("no conditions always matches", () => expect(matches([], {})).toBe(true));
+});
+
+describe("endOfLocalDay", () => {
+  it("knows the zone offset", () => {
+    expect(zoneOffset(new Date("2026-12-21T02:15:00Z"), "Asia/Kathmandu")).toBe((5 * 60 + 45) * 60_000);
+    expect(zoneOffset(new Date("2026-12-21T02:15:00Z"), "America/New_York")).toBe(-5 * 3_600_000);
+  });
+  it("ends the day at local midnight", () => {
+    // 20:00Z Dec 21 is already Dec 22 01:45 in Kathmandu → day ends Dec 22 18:14:59.999Z
+    expect(endOfLocalDay(new Date("2026-12-21T20:00:00Z"), "Asia/Kathmandu").toISOString()).toBe("2026-12-22T18:14:59.999Z");
+    // same instant is Dec 21 15:00 in New York → ends Dec 22 04:59:59.999Z
+    expect(endOfLocalDay(new Date("2026-12-21T20:00:00Z"), "America/New_York").toISOString()).toBe("2026-12-22T04:59:59.999Z");
+    expect(endOfLocalDay(new Date("2026-12-21T20:00:00Z"), "UTC").toISOString()).toBe("2026-12-21T23:59:59.999Z");
+  });
+  it("handles a DST change inside the day", () => {
+    // 8 Mar 2026: New York springs forward; the day ends at 04:00Z on the 9th (EDT, -4h)
+    expect(endOfLocalDay(new Date("2026-03-08T12:00:00Z"), "America/New_York").toISOString()).toBe("2026-03-09T03:59:59.999Z");
+  });
 });

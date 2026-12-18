@@ -1,0 +1,1 @@
+ALTER TABLE "membership" ADD COLUMN "presence_auto" boolean DEFAULT false NOT NULL;

@@ -203,7 +203,7 @@ function Message({ m, compact, onTask, inThread }: { m: ChatMessage; compact: bo
                 title={r.names.join(", ")}
                 aria-pressed={r.mine}
                 onClick={() => start(async () => void (await toggleReaction(m.id, r.emoji), router.refresh()))}
-                className={cn("rounded-full border-2 px-2 text-sm", r.mine ? "border-outline bg-marigold/50" : "border-line bg-surface hover:border-outline")}
+                className={cn("rounded-full border-2 px-2 text-sm", r.mine ? "border-outline bg-marigold/50 text-on-marigold" : "border-line bg-surface hover:border-outline")}
               >
                 {r.emoji} <span className="font-mono text-xs">{r.count}</span>
               </button>

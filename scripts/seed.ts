@@ -299,7 +299,14 @@ async function main() {
           priority: (["high", "medium", "low"] as const)[i % 3],
           // On client projects, every third task is shown on the client's portal.
           clientVisible: !!pr.client && i % 3 === 0,
-          dueAt: done ? at(-30 + i) : at(3 + (i % 20)),
+          // Finished work spreads over the last 12 weeks (before the project ended, for finished projects),
+          // so reports show a believable throughput and cycle time.
+          ...(() => {
+            const end = pr.completedAt ? pr.completedAt.getTime() : now.getTime();
+            const completedAt = done ? new Date(end - (1 + ((i * 7) % 80)) * DAY - (i % 5) * 3_600_000) : null;
+            const createdAt = completedAt ? new Date(completedAt.getTime() - (2 + ((i * 5) % 12)) * DAY) : at(-(1 + ((i * 3) % 60)));
+            return { completedAt, createdAt, dueAt: completedAt ? new Date(completedAt.getTime() + ((i % 5) - 1) * 2 * DAY) : at(3 + (i % 20)) };
+          })(),
           position: i,
         };
       }),
@@ -636,6 +643,36 @@ async function main() {
     .values({ workspaceId: W, projectId: P["Website rebuild"]!, statusId: ST["To do"]!, title: "[Client] Menu prices are out of date", description: "The oat milk flat white still shows the old price.", priority: "medium", clientVisible: true, createdBy: taraId })
     .returning({ id: s.task.id });
   await db.insert(s.clientRequest).values({ workspaceId: W, projectId: P["Website rebuild"]!, kind: "change", title: "Menu prices are out of date", body: "The oat milk flat white still shows the old price.", createdBy: taraId, taskId: reqTask!.id, createdAt: at(-2, 14) });
+
+  // --- Phase 10: time logged over the last 12 weeks, and the ideas board ---
+  const timeRows: (typeof s.timeEntry.$inferInsert)[] = [];
+  for (const [pi, pr] of projects.entries()) {
+    if (pr.completedAt) continue;
+    pr.members.forEach((m, mi) => {
+      for (let w = 0; w < 12; w++)
+        for (const d of pi % 2 ? [0] : [0, 2, 3])
+          if ((w + mi + pi) % 4 !== 0)
+          timeRows.push({ workspaceId: W, projectId: P[pr.name]!, userId: U[m]!, minutes: 60 + ((mi * 37 + w * 23 + d * 11) % 180), startedAt: at(-(w * 7 + d + 1), 10), note: null });
+    });
+  }
+  await db.insert(s.timeEntry).values(timeRows);
+
+  const ideas = [
+    ["Studio-wide design token library", "One shared Figma + code token set for every client project.", "planned", "rina", ["priya", "sam", "rohan", "anika"]],
+    ["Friday demo hour", "30 minutes every Friday to show what we shipped.", "shipped", "anika", ["priya", "arjun", "sam", "maya", "bikash"]],
+    ["Client onboarding checklist in the portal", "Let clients tick off what we need from them (logins, brand files).", "under_review", "maya", ["priya", "arjun"]],
+    ["Automated visual regression tests", "Screenshot diffs on every pull request for client sites.", "new", "bikash", ["sam", "arjun", "rina"]],
+    ["Quiet mornings", "No meetings before 11 on Tuesdays and Thursdays.", "new", "rohan", ["rina", "sam", "bikash", "maya", "anika", "arjun"]],
+    ["Case-study template", "A reusable doc so every finished project becomes a case study.", "parked", "priya", ["anika"]],
+    ["Coffee with a client each month", "Informal catch-ups, no agenda.", "under_review", "maya", ["anika", "priya", "rohan"]],
+  ] as const;
+  for (const [i, [title, body, status, author, voters]] of ideas.entries()) {
+    const [row] = await db
+      .insert(s.idea)
+      .values({ workspaceId: W, title, body, status, authorId: U[author]!, createdAt: at(-(3 + i * 4), 11) })
+      .returning({ id: s.idea.id });
+    await db.insert(s.ideaVote).values(voters.map((v) => ({ ideaId: row!.id, userId: U[v]! })));
+  }
 
   // --- automations (Phase 7) ---
   await db.insert(s.automation).values([

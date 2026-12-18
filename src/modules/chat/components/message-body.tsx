@@ -19,7 +19,7 @@ export function MessageBody({ text }: { text: string }) {
               );
             if (part.startsWith("@"))
               return (
-                <span key={j} className={`rounded px-0.5 font-semibold ${/^@(here|channel|everyone)$/i.test(part) ? "bg-critical text-on-critical" : "bg-marigold/40"}`}>
+                <span key={j} className={`rounded px-0.5 font-semibold ${/^@(here|channel|everyone)$/i.test(part) ? "bg-critical text-on-critical" : "bg-marigold/40 text-on-marigold"}`}>
                   {part}
                 </span>
               );

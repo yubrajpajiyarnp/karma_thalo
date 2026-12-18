@@ -98,11 +98,14 @@ export function TopBar({
           <Moon className="dark:hidden" />
           <Sun className="hidden dark:block" />
         </Button>
-        <Link href="/settings/profile" className="hidden items-center gap-2 rounded-xl px-1 hover:bg-tint md:flex" aria-label="Your profile">
-          <Avatar name={user.name} src={user.image} size="sm" presence="online" />
+        <Link href="/settings/profile" className="hidden items-center gap-2 rounded-xl px-1 hover:bg-tint md:flex">
+          <span aria-hidden>
+            <Avatar name={user.name} src={user.image} size="sm" presence="online" />
+          </span>
           <div className="leading-tight">
             <p className="text-sm font-semibold">{user.name.split(" ")[0]}</p>
             <p className="font-mono text-[10px] text-muted uppercase">{user.roleName}</p>
+            <span className="sr-only">, your profile</span>
           </div>
         </Link>
         <Button

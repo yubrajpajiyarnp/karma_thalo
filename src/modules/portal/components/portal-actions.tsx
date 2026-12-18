@@ -99,7 +99,7 @@ export function RequestForm({ projects, disabled }: { projects: { id: string; na
             role="radio"
             aria-checked={kind === x.k}
             onClick={() => setKind(x.k)}
-            className={cn("inline-flex items-center gap-1.5 rounded-[var(--radius-control)] border-2 border-outline px-3 py-1.5 text-sm font-semibold", kind === x.k ? "bg-marigold shadow-hard-sm" : "bg-surface hover:bg-tint")}
+            className={cn("inline-flex items-center gap-1.5 rounded-[var(--radius-control)] border-2 border-outline px-3 py-1.5 text-sm font-semibold", kind === x.k ? "bg-marigold text-on-marigold shadow-hard-sm" : "bg-surface hover:bg-tint")}
           >
             <x.icon className="size-4" /> {x.label}
           </button>

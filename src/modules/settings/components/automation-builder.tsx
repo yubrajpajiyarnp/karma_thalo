@@ -193,7 +193,7 @@ export function AutomationCard({ rule, roles }: { rule: AutomationRow; roles: { 
   return (
     <li className="card flex flex-col gap-3 p-5" data-testid="automation">
       <div className="flex items-start gap-3">
-        <span className="grid size-9 shrink-0 place-items-center rounded-full border-2 border-outline bg-marigold">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full border-2 border-outline bg-marigold text-on-marigold">
           <Zap className="size-4" />
         </span>
         <div className="min-w-0 flex-1">

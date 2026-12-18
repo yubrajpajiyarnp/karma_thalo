@@ -64,7 +64,7 @@ export function Dashboard({ data, firstName, now }: { data: Data; firstName: str
 
       <RunningProjects data={data} />
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <CardTitle
             action={
@@ -125,7 +125,7 @@ export function Dashboard({ data, firstName, now }: { data: Data; firstName: str
         </Card>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr]">
         <Card>
           <CardTitle
             action={
@@ -181,9 +181,10 @@ function CriticalBanner({ critical, count }: { critical: Data["critical"]; count
     >
       <div className="flex flex-wrap items-center gap-4">
         <Flame className="size-8 shrink-0" aria-hidden />
-        <div className="min-w-0 flex-1">
+        {/* basis keeps the headline readable on phones: the button wraps below instead of squeezing it */}
+        <div className="min-w-0 flex-1 basis-56">
           <p className="font-mono text-[11px] font-semibold tracking-wider uppercase opacity-90">Critical · needs attention</p>
-          <p className="font-display text-2xl font-bold tracking-tight">
+          <p className="font-display text-xl font-bold tracking-tight sm:text-2xl">
             {count} critical item{count === 1 ? "" : "s"} need{count === 1 ? "s" : ""} attention today
           </p>
         </div>

@@ -109,7 +109,7 @@ export async function updateProfile(input: z.input<typeof Profile>) {
       .update(s.membership)
       .set({
         title: p.title || null,
-        ...(p.presence ? { presence: p.presence } : {}),
+        ...(p.presence ? { presence: p.presence, presenceAuto: false } : {}),
         checklist: { ...mem?.checklist, profile: true, hours: true, ...(p.phone ? { phone: true } : {}) },
         ...(p.finishOnboarding ? { onboardedAt: new Date() } : {}),
       })
@@ -122,7 +122,7 @@ export async function setPresence(presence: "online" | "in_meeting" | "on_leave"
   return run(async () => {
     const me = await getCurrentMember();
     const p = z.enum(["online", "in_meeting", "on_leave", "offline"]).parse(presence);
-    await db.update(s.membership).set({ presence: p }).where(and(eq(s.membership.userId, me.userId), eq(s.membership.workspaceId, me.workspaceId)));
+    await db.update(s.membership).set({ presence: p, presenceAuto: false }).where(and(eq(s.membership.userId, me.userId), eq(s.membership.workspaceId, me.workspaceId)));
     revalidatePath("/", "layout");
   });
 }

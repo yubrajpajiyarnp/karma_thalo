@@ -18,7 +18,20 @@ export const auth = betterAuth({
     provider: "pg",
     schema: { user: schema.user, session: schema.session, account: schema.account, verification: schema.verification },
   }),
-  emailAndPassword: { enabled: true, minPasswordLength: 10 },
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 10,
+    resetPasswordTokenExpiresIn: 60 * 60,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, url }) => {
+      if (process.env.NODE_ENV !== "production") console.info(`[auth] password reset link: ${url}`);
+      await sendEmail({
+        to: user.email,
+        subject: "Reset your कर्म थलो password",
+        text: `Hi ${user.name.split(" ")[0]},\n\nSomeone (hopefully you) asked to reset your कर्म थलो password. Choose a new one here:\n${url}\n\nThe link works for one hour. If you didn't ask for this, ignore this email: your password stays the same.`,
+      });
+    },
+  },
   socialProviders: google,
   rateLimit: {
     enabled: true,

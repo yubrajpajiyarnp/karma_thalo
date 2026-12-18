@@ -26,11 +26,11 @@ export default async function WhiteboardsPage({ searchParams }: PageProps<"/whit
       </div>
       <p className="-mt-4 text-muted">Live canvases for brainstorms, flows and moodboards. Everyone on a board sees changes as they happen; stickies become tasks.</p>
       <nav aria-label="Project" className="flex flex-wrap gap-1.5 text-sm">
-        <Link href="/whiteboards" className={cn("rounded-full border-2 border-outline px-3 py-1", !projectId ? "bg-marigold" : "bg-surface")}>
+        <Link href="/whiteboards" className={cn("rounded-full border-2 border-outline px-3 py-1", !projectId ? "bg-marigold text-on-marigold" : "bg-surface")}>
           All
         </Link>
         {projects.map((p) => (
-          <Link key={p.id} href={`/whiteboards?project=${p.id}`} className={cn("rounded-full border-2 border-outline px-3 py-1", projectId === p.id ? "bg-marigold" : "bg-surface")}>
+          <Link key={p.id} href={`/whiteboards?project=${p.id}`} className={cn("rounded-full border-2 border-outline px-3 py-1", projectId === p.id ? "bg-marigold text-on-marigold" : "bg-surface")}>
             {p.name}
           </Link>
         ))}

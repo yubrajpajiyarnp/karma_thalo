@@ -7,16 +7,17 @@ import { KIND_STYLE, sameDay, type CalEvent, teamLoad } from "../range";
 const HOUR_PX = 48;
 const FIRST_HOUR = 7;
 const LAST_HOUR = 21;
-const LEAD_TONE: Record<string, string> = { not_satisfied: "text-critical-text", satisfied: "text-success", willing: "" };
+// Lead blocks sit on the yellow warning background in both themes, so they use fixed dark inks (AA on #ffe08a).
+const LEAD_TONE: Record<string, string> = { not_satisfied: "font-semibold text-[#a1122f]", satisfied: "font-semibold text-[#0e6b5c]", willing: "" };
 
 function EventBlock({ e, compact, className, style }: { e: CalEvent; compact?: boolean; className?: string; style?: React.CSSProperties }) {
   const body = (
     <>
-      <span className={cn("block truncate font-semibold", e.done && "line-through opacity-60")}>
+      <span className={cn("block truncate font-semibold", e.done && "text-muted line-through")}>
         {!e.allDay && <span className="mr-1 font-mono text-[10px] font-medium">{fmt.time.format(e.start)}</span>}
         {e.title}
       </span>
-      {!compact && e.meta && <span className={cn("block truncate text-[11px] opacity-80", e.status && LEAD_TONE[e.status])}>{e.meta}</span>}
+      {!compact && e.meta && <span className={cn("block truncate text-[11px]", e.status && LEAD_TONE[e.status])}>{e.meta}</span>}
     </>
   );
   const cls = cn("block overflow-hidden rounded-lg px-2 py-1 text-xs leading-tight", KIND_STYLE[e.kind], className);

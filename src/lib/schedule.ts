@@ -17,3 +17,22 @@ export function digestDue(o: { digest: string; tz: string; lastDigestAt: Date | 
   if (o.digest === "weekly" && weekday !== 1) return false;
   return !o.lastDigestAt || now.getTime() - o.lastDigestAt.getTime() > 20 * 3_600_000;
 }
+
+/** The zone's offset from UTC at instant `d`, in ms (Kathmandu → +20 700 000). */
+export function zoneOffset(d: Date, tz: string) {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", { timeZone: tz, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23" })
+      .formatToParts(d)
+      .map((x) => [x.type, Number(x.value)]),
+  );
+  const asUtc = Date.UTC(p.year!, p.month! - 1, p.day!, p.hour!, p.minute!, p.second!);
+  return asUtc - Math.floor(d.getTime() / 1000) * 1000;
+}
+
+/** The last millisecond of `d`'s calendar day in `tz`, as a UTC instant. */
+export function endOfLocalDay(d: Date, tz: string) {
+  const off = zoneOffset(d, tz);
+  const local = new Date(d.getTime() + off);
+  const nextMidnight = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + 1);
+  return new Date(nextMidnight - zoneOffset(new Date(nextMidnight - off), tz) - 1);
+}

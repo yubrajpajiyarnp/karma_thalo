@@ -54,11 +54,11 @@ export default async function DocsPage({ searchParams }: PageProps<"/docs">) {
           ))}
         </nav>
         <nav aria-label="Project" className="flex flex-wrap gap-1.5 text-sm">
-          <Link href={href({ project: null })} className={cn("rounded-full border-2 border-outline px-3 py-1", !projectId ? "bg-marigold" : "bg-surface")}>
+          <Link href={href({ project: null })} className={cn("rounded-full border-2 border-outline px-3 py-1", !projectId ? "bg-marigold text-on-marigold" : "bg-surface")}>
             All
           </Link>
           {projects.map((p) => (
-            <Link key={p.id} href={href({ project: p.id })} className={cn("rounded-full border-2 border-outline px-3 py-1", projectId === p.id ? "bg-marigold" : "bg-surface")}>
+            <Link key={p.id} href={href({ project: p.id })} className={cn("rounded-full border-2 border-outline px-3 py-1", projectId === p.id ? "bg-marigold text-on-marigold" : "bg-surface")}>
               {p.name}
             </Link>
           ))}

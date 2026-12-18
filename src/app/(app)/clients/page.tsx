@@ -27,7 +27,7 @@ export default async function ClientsPage() {
             <li key={c.id}>
               <Link href={`/clients/${c.id}`} className="card flex h-full flex-col gap-3 p-5 transition-transform hover:-translate-y-0.5">
                 <span className="flex items-center gap-3">
-                  <span className="grid size-10 place-items-center rounded-[10px] border-2 border-outline bg-marigold font-display text-lg font-bold" aria-hidden>
+                  <span className="grid size-10 place-items-center rounded-[10px] border-2 border-outline bg-marigold text-on-marigold font-display text-lg font-bold" aria-hidden>
                     {c.name.slice(0, 1)}
                   </span>
                   <span className="font-display text-xl font-bold">{c.name}</span>
