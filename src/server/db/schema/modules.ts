@@ -305,6 +305,7 @@ export const automation = pgTable("automation", {
   actions: jsonb("actions").$type<{ type: string; params: Record<string, string> }[]>().notNull().default([]),
   enabled: boolean("enabled").notNull().default(true),
   runCount: integer("run_count").notNull().default(0),
+  lastRunAt: ts("last_run_at"),
   createdBy: text("created_by").references(() => user.id),
   ...timestamps,
 });

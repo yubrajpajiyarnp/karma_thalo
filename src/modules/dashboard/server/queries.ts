@@ -254,7 +254,7 @@ export async function getDashboard(me: CurrentMember, now = new Date()) {
 }
 
 export async function getSidebarCounts(me: CurrentMember) {
-  const [[bugs], [incidents]] = await Promise.all([
+  const [[bugs], [incidents], [inbox]] = await Promise.all([
     db
       .select({ n: sql<number>`count(*)::int` })
       .from(s.bug)
@@ -263,6 +263,10 @@ export async function getSidebarCounts(me: CurrentMember) {
       .select({ n: sql<number>`count(*)::int` })
       .from(s.incident)
       .where(and(eq(s.incident.workspaceId, me.workspaceId), ne(s.incident.status, "resolved"))),
+    db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(s.notification)
+      .where(and(eq(s.notification.userId, me.userId), eq(s.notification.workspaceId, me.workspaceId), isNull(s.notification.readAt), isNull(s.notification.archivedAt))),
   ]);
-  return { criticalBugs: can(me, "bug:view") ? (bugs?.n ?? 0) : 0, openIncidents: incidents?.n ?? 0 };
+  return { criticalBugs: can(me, "bug:view") ? (bugs?.n ?? 0) : 0, openIncidents: incidents?.n ?? 0, inbox: inbox?.n ?? 0 };
 }

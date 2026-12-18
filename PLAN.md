@@ -51,7 +51,7 @@ Demo: `docker compose up -d && pnpm i && pnpm db:migrate && pnpm db:seed && pnpm
 ## Phase 4 — Calendar, meetings & client leads ✓ (6a28f52)
 - [x] P4-01 Layered calendar: day/week/month/agenda + Team view
 - [x] P4-02 Client lead form, calendar row, "Leads this week" table, convert to client + project
-- [~] P4-03 Meetings, availability, free/busy, ICS invites; reminders come with the Phase 7 job runner
+- [x] P4-03 Meetings, availability, free/busy, ICS invites, reminders (Phase 7 jobs)
 - [x] P4-04 Booking links (public, no account), personal ICS feed
 
 ## Phase 5 — Chat & emergency room ✓ (e0b69fa)
@@ -64,9 +64,11 @@ Demo: `docker compose up -d && pnpm i && pnpm db:migrate && pnpm db:seed && pnpm
 - [x] P6-02 Test cases, suites, runs; failed result → prefilled bug, linked to the result
 - [x] P6-03 Critical bug → banner + one-click incident
 
-## Phase 7 — Notifications & automations
-- [ ] P7-01 Inbox, email, web push, preferences, digests (in-process jobs)
-- [ ] P7-02 Automation builder (when → if → then)
+## Phase 7 — Notifications & automations ✓
+- [x] P7-01 Inbox (unread / all / archived; J/K/E/U keys), live toasts, email (SMTP or Resend), web push (service worker + VAPID), per-kind preferences, do-not-disturb, daily/weekly digests at 8am local
+- [x] P7-02 Automation builder (when → if → then), run counts, seeded examples
+- [x] P7-03 Reminder jobs: 15 min before meetings (recurring included), lead follow-ups when due
+- [x] P7-04 Audit log with filters; CSV exports are logged
 
 ## Phase 8 — Whiteboards & docs
 - [ ] P8-01 Excalidraw + Yjs, templates, sticky → task
@@ -84,8 +86,7 @@ Demo: `docker compose up -d && pnpm i && pnpm db:migrate && pnpm db:seed && pnpm
 
 | Where | What | Real in |
 |---|---|---|
-| `src/server/email.ts` | Sends via SMTP (Mailpit in dev); Resend adapter not wired | Phase 7 |
-| `src/modules/calendar/server/actions.ts` | No reminder before meetings or lead follow-ups yet | Phase 7 |
+| Web push icon | Service worker points at `/icon-192.png`, added with the PWA work | Phase 10 |
 | Sidebar links to unbuilt modules | Open a "coming in phase X" page | Their phase |
 | Presence | People set their own status; not derived from activity or the calendar | Phase 10 |
 | Day boundaries for "today" on the dashboard | Server-local time, not each user's own time zone | Phase 10 |

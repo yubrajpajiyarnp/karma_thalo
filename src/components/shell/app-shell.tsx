@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Dialog as D } from "radix-ui";
 import { EmergencyAlert } from "@/modules/incidents/components/raise-emergency";
+import { NotificationToaster } from "./notification-toaster";
 import { Sidebar, type SidebarCounts } from "./sidebar";
 import { TopBar } from "./top-bar";
 
@@ -54,6 +55,7 @@ export function AppShell({
         </main>
       </div>
       <EmergencyAlert pending={alerts} userId={ids.userId} workspaceId={ids.workspaceId} />
+      <NotificationToaster userId={ids.userId} />
     </div>
   );
 }

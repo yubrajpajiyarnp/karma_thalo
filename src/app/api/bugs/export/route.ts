@@ -1,5 +1,6 @@
 import { toCsv } from "@/lib/csv";
 import { listBugs, SEVERITIES, STATUS_GROUPS, type Severity, type StatusGroup } from "@/modules/bugs/server/queries";
+import { logActivity } from "@/server/activity";
 import { can } from "@/server/rbac/can";
 import { getCurrentMember } from "@/server/session";
 
@@ -16,6 +17,7 @@ export async function GET(req: Request) {
     q: u.get("q"),
     mine: u.get("mine") === "1",
   });
+  await logActivity({ workspaceId: me.workspaceId, actorId: me.userId, entityType: "export", entityId: "bugs", action: "export.bugs_csv", after: { rows: bugs.length, severity: sev, status: st } });
   const csv = toCsv([
     ["ID", "Title", "Severity", "Priority", "Status", "Project", "Assignee", "Reporter", "Environment", "Created", "Updated"],
     ...bugs.map((b) => [`BUG-${b.number}`, b.title, b.severity, `P${b.priority}`, b.status, b.projectName, b.assigneeName, b.reporterName, b.environment, b.createdAt, b.updatedAt]),

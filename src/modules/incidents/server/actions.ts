@@ -62,7 +62,8 @@ const RaiseInput = z.object({
 export async function raiseEmergency(input: z.input<typeof RaiseInput>) {
   return run(async () => {
     const me = await requirePermission("incident:raise");
-    rateLimit(`incident:${me.userId}`, 5, 10 * 60_000);
+    // 5 per 10 min in production; looser locally so repeated e2e runs don't trip it (DECISIONS #20).
+    rateLimit(`incident:${me.userId}`, process.env.NODE_ENV === "production" ? 5 : 50, 10 * 60_000);
     const r = RaiseInput.parse(input);
     void ensureJobs();
     let clientId = r.clientId || null;

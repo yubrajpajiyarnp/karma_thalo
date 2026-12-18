@@ -26,7 +26,7 @@ export const auth = betterAuth({
     max: 30,
     // Production keeps Better Auth's strict default for sign-in (3 per 10 s). Locally the e2e suite signs in
     // as several people back to back, so development allows a little more.
-    customRules: process.env.NODE_ENV === "production" ? {} : { "/sign-in/email": { window: 10, max: 20 } },
+    customRules: process.env.NODE_ENV === "production" ? {} : { "/sign-in/email": { window: 60, max: 200 } },
   },
   plugins: [
     magicLink({

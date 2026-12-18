@@ -8,14 +8,18 @@ import { db } from "./db";
 
 type Job = { name: string; everyMs: number; lockId: number; run: () => Promise<void> };
 
-const jobs: Job[] = [];
-const g = globalThis as unknown as { __ktJobs?: { started: boolean; timers: ReturnType<typeof setInterval>[] } };
+// Kept on globalThis so dev hot reloads don't start duplicate timers; ticks always call the
+// latest registered `run`, so edited job code takes effect without a restart.
+const g = globalThis as unknown as { __ktJobs2?: { registry: Map<string, Job>; running: Set<string> } };
+const state = (g.__ktJobs2 ??= { registry: new Map(), running: new Set() });
 
 export function defineJob(job: Job) {
-  if (!jobs.some((j) => j.name === job.name)) jobs.push(job);
+  state.registry.set(job.name, job);
 }
 
-async function tick(job: Job) {
+async function tick(name: string) {
+  const job = state.registry.get(name);
+  if (!job) return;
   try {
     await db.transaction(async (tx) => {
       const [row] = (await tx.execute(sql`select pg_try_advisory_xact_lock(${job.lockId}) as ok`)) as unknown as { ok: boolean }[];
@@ -27,18 +31,22 @@ async function tick(job: Job) {
   }
 }
 
+let imported = false;
+
 /** Start every registered job once per process. Safe to call on every request. */
 export async function ensureJobs() {
   if (process.env.KT_JOBS === "off" || process.env.NEXT_PHASE === "phase-production-build") return;
-  g.__ktJobs ??= { started: false, timers: [] };
-  if (g.__ktJobs.started) return;
-  g.__ktJobs.started = true;
-  // Import job modules here so they register themselves.
-  await import("@/modules/incidents/server/escalation");
-  for (const job of jobs) {
-    const t = setInterval(() => void tick(job), job.everyMs);
-    t.unref?.();
-    g.__ktJobs.timers.push(t);
+  if (!imported) {
+    imported = true;
+    // Import job modules here so they register themselves.
+    await import("@/modules/incidents/server/escalation");
+    await import("./reminders");
   }
-  console.info(`[jobs] started: ${jobs.map((j) => j.name).join(", ")}`);
+  const fresh = [...state.registry.values()].filter((j) => !state.running.has(j.name));
+  for (const job of fresh) {
+    state.running.add(job.name);
+    const t = setInterval(() => void tick(job.name), job.everyMs);
+    t.unref?.();
+  }
+  if (fresh.length) console.info(`[jobs] started: ${fresh.map((j) => j.name).join(", ")}`);
 }

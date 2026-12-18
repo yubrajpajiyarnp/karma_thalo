@@ -1,15 +1,15 @@
 import "server-only";
 import { eq } from "drizzle-orm";
 import * as webpush from "web-push";
+import { EMAIL_DEFAULT } from "@/lib/catalog";
 import { db, schema as s } from "./db";
 import { sendEmail } from "./email";
 import { publish } from "./realtime";
 
-const vapid = process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY;
-if (vapid) webpush.setVapidDetails(process.env.VAPID_SUBJECT ?? "mailto:admin@karmathalo.test", process.env.VAPID_PUBLIC_KEY!, process.env.VAPID_PRIVATE_KEY!);
+export const vapidPublicKey = process.env.VAPID_PUBLIC_KEY || null;
+const vapid = vapidPublicKey && process.env.VAPID_PRIVATE_KEY;
+if (vapid) webpush.setVapidDetails(process.env.VAPID_SUBJECT ?? "mailto:admin@karmathalo.test", vapidPublicKey!, process.env.VAPID_PRIVATE_KEY!);
 
-// Kinds that email by default (others are in-app + push only unless the user opts in).
-const EMAIL_DEFAULT = new Set(["assigned", "mentioned", "approval", "incident", "invite", "step_owner", "lead_followup", "critical_bug"]);
 
 type Row = typeof s.notification.$inferSelect;
 
@@ -27,7 +27,7 @@ export async function deliverNotification(n: Row) {
     await Promise.all(
       subs.map((sub) =>
         webpush
-          .sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, JSON.stringify({ title: n.title, body: n.body, href: n.href }))
+          .sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, JSON.stringify({ title: n.title, body: n.body, href: n.href, urgent: n.urgent, tag: n.id }))
           .catch(async (err: { statusCode?: number }) => {
             if (err.statusCode === 404 || err.statusCode === 410) await db.delete(s.pushSubscription).where(eq(s.pushSubscription.id, sub.id));
           }),

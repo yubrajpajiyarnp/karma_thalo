@@ -33,6 +33,7 @@ export const notificationPreference = pgTable("notification_preference", {
   prefs: jsonb("prefs").$type<Record<string, { email: boolean; push: boolean }>>().notNull().default({}),
   digest: text("digest").notNull().default("daily"), // off | daily | weekly
   dndUntil: ts("dnd_until"),
+  lastDigestAt: ts("last_digest_at"),
   ...timestamps,
 });
 

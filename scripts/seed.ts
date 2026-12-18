@@ -577,6 +577,49 @@ async function main() {
     { workspaceId: W, userId: U.arjun!, startsAt: at(4, 9), endsAt: at(11, 9) },
   ]);
 
+  // --- automations (Phase 7) ---
+  await db.insert(s.automation).values([
+    {
+      workspaceId: W,
+      name: "Critical bug → incident room + project lead",
+      trigger: "bug.severity_changed",
+      conditions: [{ field: "severity", op: "eq", value: "critical" }],
+      actions: [
+        { type: "post_incident_room", params: {} },
+        { type: "notify_project_lead", params: {} },
+      ],
+      createdBy: U.anika,
+    },
+    {
+      workspaceId: W,
+      name: "Unhappy lead → tell the owner",
+      trigger: "lead.status_changed",
+      conditions: [{ field: "status", op: "eq", value: "not_satisfied" }],
+      actions: [{ type: "notify_lead_owner", params: {} }],
+      createdBy: U.anika,
+    },
+    {
+      workspaceId: W,
+      name: "New critical bug → admins",
+      trigger: "bug.created",
+      conditions: [{ field: "severity", op: "eq", value: "critical" }],
+      actions: [{ type: "notify_role", params: { role: "admin" } }],
+      enabled: false,
+      createdBy: U.anika,
+    },
+  ]);
+
+  // --- a few inbox items so the inbox isn't empty on first sign-in ---
+  const inbox = [
+    ["priya", "mentioned", "Rina mentioned you: “can you review the hero options?”", null, "/chat/design", 2],
+    ["priya", "critical_bug", "BUG-142 is critical: Card charged twice on retry", "Mobile app v2", `/bugs?bug=${bugIds[142]}`, 5],
+    ["priya", "meeting", "Maya invited you to “Himal Tea · kickoff”", null, "/calendar", 30],
+    ["priya", "assigned", "Anika assigned you “Review Rohan’s onboarding checklist”", null, "/my-work", 180],
+    ["sam", "assigned", "BUG-139 was assigned to you", "Login fails after password reset", `/bugs?bug=${bugIds[139]}`, 15],
+  ] as const;
+  for (const [who, kind, title, body, href, minsAgo] of inbox)
+    await db.insert(s.notification).values({ workspaceId: W, userId: U[who]!, kind, title, body, href, createdAt: new Date(now.getTime() - minsAgo * 60_000) });
+
   // --- a pending invite, to try the invite flow ---
   const token = randomBytes(24).toString("base64url");
   await db.insert(s.invite).values({
