@@ -1,5 +1,6 @@
 import "server-only";
-import { and, asc, eq, gte, inArray, isNull, lte, ne, or, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNotNull, isNull, lte, ne, or, sql } from "drizzle-orm";
+import { occurrences } from "@/modules/calendar/range";
 import { db, schema as s } from "@/server/db";
 import { can } from "@/server/rbac/can";
 import type { CurrentMember } from "@/server/session";
@@ -175,7 +176,7 @@ export async function getDashboard(me: CurrentMember, now = new Date()) {
 
   const startOfToday = new Date(now);
   startOfToday.setHours(0, 0, 0, 0);
-  const meetings = await db
+  const meetingRows = await db
     .select({
       id: s.meeting.id,
       title: s.meeting.title,
@@ -183,6 +184,8 @@ export async function getDashboard(me: CurrentMember, now = new Date()) {
       startsAt: s.meeting.startsAt,
       endsAt: s.meeting.endsAt,
       location: s.meeting.location,
+      videoUrl: s.meeting.videoUrl,
+      recurrence: s.meeting.recurrence,
     })
     .from(s.meeting)
     .innerJoin(s.meetingAttendee, eq(s.meetingAttendee.meetingId, s.meeting.id))
@@ -190,11 +193,20 @@ export async function getDashboard(me: CurrentMember, now = new Date()) {
       and(
         eq(s.meeting.workspaceId, ws),
         eq(s.meetingAttendee.userId, me.userId),
-        gte(s.meeting.startsAt, startOfToday),
         lte(s.meeting.startsAt, endOfToday),
+        or(gte(s.meeting.startsAt, startOfToday), isNotNull(s.meeting.recurrence)),
       ),
+    );
+  // Recurring meetings (stand-ups) appear on every matching day.
+  const meetings = meetingRows
+    .flatMap((m) =>
+      occurrences(m.startsAt, m.endsAt, m.recurrence, startOfToday, endOfToday).map((st) => ({
+        ...m,
+        startsAt: st,
+        endsAt: new Date(st.getTime() + (m.endsAt.getTime() - m.startsAt.getTime())),
+      })),
     )
-    .orderBy(asc(s.meeting.startsAt));
+    .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
 
   const team = await db
     .select({

@@ -380,7 +380,7 @@ async function main() {
     ["Bina Rai", "Rai Handicrafts"],
   ];
   const leadStatuses = ["not_satisfied", "satisfied", "willing"] as const;
-  await db.insert(s.clientLead).values(
+  const leadRows = await db.insert(s.clientLead).values(
     leadNames.map(([contactName, businessName], i) => ({
       workspaceId: W,
       contactName: contactName!,
@@ -393,6 +393,13 @@ async function main() {
       source: ["Referral", "Website", "Instagram", "Event"][i % 4],
       notes: "First call done. Follow up with a proposal.",
     })),
+  ).returning();
+  await db.insert(s.leadEvent).values(
+    leadRows.flatMap((l, i) => [
+      { workspaceId: W, leadId: l.id, actorId: U.maya, kind: "created", text: "Added as Willing", createdAt: at(-10 + (i % 4), 9) },
+      { workspaceId: W, leadId: l.id, actorId: U.maya, kind: "note", text: ["Called, wants a quote by Friday.", "Sent portfolio and pricing.", "Asked for a call next week.", "Met at the Thamel design meetup."][i % 4]!, createdAt: at(-6 + (i % 4), 15) },
+      ...(l.status !== "willing" ? [{ workspaceId: W, leadId: l.id, actorId: U.maya, kind: "status", text: `Status: Willing → ${l.status === "satisfied" ? "Satisfied" : "Not satisfied"}`, createdAt: at(-2, 11) }] : []),
+    ]),
   );
 
   // --- meetings this week ---
@@ -407,10 +414,36 @@ async function main() {
   for (const [title, kind, startsAt, mins, location, who] of meetings) {
     const [m] = await db
       .insert(s.meeting)
-      .values({ workspaceId: W, title, kind, startsAt, endsAt: new Date(startsAt.getTime() + mins * 60_000), location })
+      .values({ workspaceId: W, title, kind, startsAt, endsAt: new Date(startsAt.getTime() + mins * 60_000), location, createdBy: U[who[0]]!, agenda: kind === "client" ? "1. Progress since last call\n2. Decisions needed\n3. Next steps" : null })
       .returning({ id: s.meeting.id });
     await db.insert(s.meetingAttendee).values(who.map((k) => ({ meetingId: m!.id, userId: U[k]! })));
   }
+
+  // recurring daily stand-up (weekdays)
+  const [standup] = await db
+    .insert(s.meeting)
+    .values({ workspaceId: W, title: "Daily stand-up", kind: "internal", startsAt: at(-14, 9, 30), endsAt: at(-14, 9, 45), location: "Studio room", recurrence: "weekdays", createdBy: U.priya })
+    .returning({ id: s.meeting.id });
+  await db.insert(s.meetingAttendee).values(["priya", "rina", "sam", "rohan", "arjun", "bikash"].map((k) => ({ meetingId: standup!.id, userId: U[k]! })));
+
+  // --- leave, a holiday, a booking link ---
+  await db.insert(s.calendarEvent).values([
+    { workspaceId: W, kind: "leave", title: "Annual leave", userId: U.sam, startsAt: at(2, 0), endsAt: at(3, 23, 59) },
+    { workspaceId: W, kind: "leave", title: "Doctor's appointment", userId: U.rina, startsAt: at(4, 0), endsAt: at(4, 23, 59) },
+    { workspaceId: W, kind: "holiday", title: "Studio holiday", startsAt: at(9, 0), endsAt: at(9, 23, 59) },
+  ]);
+  await db.insert(s.bookingLink).values({
+    workspaceId: W,
+    slug: "aayatra-design",
+    title: "Intro call with design",
+    description: "A 30-minute call to talk through your project. Round-robin across the design team.",
+    durationMin: 30,
+    hostIds: [U.priya!, U.rina!, U.rohan!],
+    mode: "round_robin",
+    bufferMin: 10,
+    minNoticeHours: 4,
+    daysAhead: 14,
+  });
 
   // --- one resolved incident with its timeline ---
   const started = at(-12, 13, 5);

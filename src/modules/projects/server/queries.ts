@@ -38,7 +38,8 @@ export async function getStatuses(workspaceId: string) {
   return db.select().from(s.status).where(eq(s.status.workspaceId, workspaceId)).orderBy(asc(s.status.order));
 }
 
-function scopeProjects(me: CurrentMember) {
+/** WHERE fragment limiting `project` rows to those the caller can see. */
+export function scopeProjects(me: CurrentMember) {
   if (can(me, "project:view_all")) return undefined;
   const ids = [...(me.projectIds ?? [])];
   return ids.length ? inArray(s.project.id, ids) : sql`false`;

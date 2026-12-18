@@ -106,16 +106,18 @@ export function Dashboard({ data, firstName, now }: { data: Data; firstName: str
           ) : (
             <ul className="flex flex-col gap-3">
               {data.meetings.map((m) => (
-                <li key={m.id} className="flex items-center gap-4 rounded-xl border-2 border-outline bg-tint px-4 py-3">
+                <li key={`${m.id}-${m.startsAt.getTime()}`} className="relative flex items-center gap-4 rounded-xl border-2 border-outline bg-tint px-4 py-3 hover:brightness-95">
                   <span className="font-mono text-sm font-semibold">{timeFmt.format(m.startsAt)}</span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">{m.title}</p>
+                    <Link href={`/calendar/meetings/${m.id}`} className="block truncate font-semibold after:absolute after:inset-0">
+                      {m.title}
+                    </Link>
                     <p className="text-xs text-muted">
                       {m.kind[0]!.toUpperCase() + m.kind.slice(1)} · {Math.round((m.endsAt.getTime() - m.startsAt.getTime()) / 60000)} min
                       {m.location ? ` · ${m.location}` : ""}
                     </p>
                   </div>
-                  {m.location?.toLowerCase().includes("meet") && <Video className="size-4 text-muted" aria-label="Video call" />}
+                  {(m.videoUrl || m.location?.toLowerCase().includes("meet")) && <Video className="size-4 text-muted" aria-label="Video call" />}
                 </li>
               ))}
             </ul>
