@@ -6,7 +6,7 @@ import { NOTIFICATION_KINDS } from "@/lib/catalog";
 import { rateLimit, run, UserError } from "@/server/action";
 import { notify } from "@/server/activity";
 import { db, schema as s } from "@/server/db";
-import { emailTransport, sendEmailOrThrow } from "@/server/email";
+import { emailTransport, sendMail } from "@/server/email";
 import { getCurrentMember } from "@/server/session";
 
 const KINDS = NOTIFICATION_KINDS.map((k) => k.kind) as string[];
@@ -77,11 +77,8 @@ export async function sendTestEmail() {
     rateLimit(`test-email:${me.userId}`, 3, 10 * 60_000);
     const [u] = await db.select({ email: s.user.email, name: s.user.name }).from(s.user).where(eq(s.user.id, me.userId));
     if (!u) throw new UserError("Couldn't find your account.");
-    try {
-      await sendEmailOrThrow({ to: u.email, subject: "Test email from कर्म थलो", text: `Hi ${u.name.split(" ")[0]}, email delivery works.` });
-    } catch (err) {
-      throw new UserError(`The email server refused the message: ${(err as Error).message}`);
-    }
+    const r = await sendMail({ to: u.email, subject: "Test email from कर्म थलो", text: `Hi ${u.name.split(" ")[0]}, email delivery works.` });
+    if (!r.ok) throw new UserError(`Email failed (${r.transport ?? "no transport"}${r.status ? `, ${r.status}` : ""}): ${r.error}`);
     return { to: u.email, kind: emailTransport().kind };
   });
 }

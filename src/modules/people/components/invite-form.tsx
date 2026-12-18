@@ -1,25 +1,26 @@
 "use client";
 import { useState, useTransition } from "react";
-import { Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FormMessage, Input, Label, Select, Textarea } from "@/components/ui/primitives";
 import { inviteMembers } from "../server/actions";
+import { InviteResult, type InviteOutcome } from "./invite-result";
 
 type Opt = { id: string; name: string; key?: string };
 
-export function InviteForm({ roles, teams }: { roles: Opt[]; teams: Opt[] }) {
+export function InviteForm({ roles, teams, catcherUrl }: { roles: Opt[]; teams: Opt[]; catcherUrl: string | null }) {
   const [mode, setMode] = useState<"single" | "csv">("single");
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [links, setLinks] = useState<{ email: string; url: string }[]>([]);
+  const [outcome, setOutcome] = useState<{ results: InviteOutcome[]; transport: string } | null>(null);
   const defaultRole = roles.find((r) => r.key === "member")?.id ?? roles[0]?.id;
 
   function submit(rows: Parameters<typeof inviteMembers>[0]) {
     setError(null);
+    setOutcome(null);
     start(async () => {
       const res = await inviteMembers(rows);
       if (!res.ok) return setError(res.error);
-      setLinks(res.data ?? []);
+      setOutcome(res.data ?? null);
     });
   }
 
@@ -109,21 +110,7 @@ export function InviteForm({ roles, teams }: { roles: Opt[]; teams: Opt[] }) {
       )}
 
       <FormMessage error={error} />
-      {links.length > 0 && (
-        <div className="rounded-xl border-2 border-success bg-success-bg p-3 text-sm text-success">
-          <p className="mb-2 font-semibold">Sent {links.length} invite{links.length > 1 ? "s" : ""}. Links (valid 7 days):</p>
-          <ul className="flex flex-col gap-1">
-            {links.map((l) => (
-              <li key={l.url} className="flex items-center gap-2">
-                <span className="truncate font-mono text-xs">{l.email}</span>
-                <button type="button" className="inline-flex items-center gap-1 text-xs font-semibold underline" onClick={() => navigator.clipboard.writeText(l.url)}>
-                  <Copy className="size-3" /> Copy link
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {outcome && <InviteResult results={outcome.results} transport={outcome.transport} catcherUrl={catcherUrl} />}
     </div>
   );
 }

@@ -29,7 +29,7 @@ export default async function NotificationSettingsPage() {
     <div className="flex flex-col gap-6">
       <PageTitle eyebrow="Settings">Notifications</PageTitle>
       <NotificationPrefs initial={pref?.prefs ?? {}} digest={pref?.digest ?? "daily"} dndLabel={dndLabel} vapidKey={vapidPublicKey} hasPush={subs.length > 0} />
-      <EmailDelivery kind={mail.kind} host={mail.host} from={mail.from} catcherUrl={catcherUrl} />
+      <EmailDelivery kind={mail.kind} host={mail.host} from={mail.from} problem={mail.problem} catcherUrl={catcherUrl} />
     </div>
   );
 }

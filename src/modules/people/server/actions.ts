@@ -7,7 +7,8 @@ import { z } from "zod";
 import { run, rateLimit, UserError } from "@/server/action";
 import { logActivity, notify } from "@/server/activity";
 import { db, schema as s } from "@/server/db";
-import { sendEmail } from "@/server/email";
+import { emailTransport } from "@/server/email";
+import { type InviteSendOutcome, sendInviteEmail } from "./invite-email";
 import { requirePermission, getCurrentMember } from "@/server/session";
 import { ALLOWED_IMAGE_TYPES, MAX_UPLOAD_BYTES, putObject, wsKey } from "@/server/storage";
 
@@ -18,7 +19,11 @@ const InviteRow = z.object({
   startDate: z.string().optional().nullable(),
 });
 
-/** Single or bulk (CSV: email,role,team,start-date) invites. Max 50 per call; rate limited. */
+/**
+ * Single or bulk (CSV: email,role,team,start-date) invites. Max 50 per call; rate limited.
+ * Each invite is saved first, then emailed. The result says, per person, whether the email
+ * provider accepted the message; a failed email keeps the invite and returns its link as a fallback.
+ */
 export async function inviteMembers(rows: z.input<typeof InviteRow>[]) {
   return run(async () => {
     const me = await requirePermission("people:invite");
@@ -30,31 +35,42 @@ export async function inviteMembers(rows: z.input<typeof InviteRow>[]) {
     if (roles.length !== roleIds.length) throw new UserError("Unknown role.");
     if (roles.some((r) => r.key === "owner") && me.roleKey !== "owner") throw new UserError("Only the owner can invite another owner.");
 
-    const base = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
-    const links: { email: string; url: string }[] = [];
+    const results: InviteSendOutcome[] = [];
     for (const r of list) {
-      const token = randomBytes(24).toString("base64url");
-      await db.insert(s.invite).values({
-        workspaceId: me.workspaceId,
-        email: r.email,
-        roleId: r.roleId,
-        teamId: r.teamId || null,
-        startDate: r.startDate ? new Date(r.startDate) : null,
-        token,
-        invitedBy: me.userId,
-        expiresAt: new Date(Date.now() + 7 * 86_400_000),
-      });
-      const url = `${base}/invite/${token}`;
-      links.push({ email: r.email, url });
-      await sendEmail({
-        to: r.email,
-        subject: `${me.name} invited you to ${me.workspaceName} on कर्म थलो`,
-        text: `${me.name} invited you to join ${me.workspaceName}.\n\nAccept your invite (valid 7 days): ${url}`,
-      });
-      await logActivity({ workspaceId: me.workspaceId, actorId: me.userId, entityType: "invite", entityId: r.email, action: "invite.sent", after: { roleId: r.roleId } });
+      const [row] = await db
+        .insert(s.invite)
+        .values({
+          workspaceId: me.workspaceId,
+          email: r.email,
+          roleId: r.roleId,
+          teamId: r.teamId || null,
+          startDate: r.startDate ? new Date(r.startDate) : null,
+          token: randomBytes(24).toString("base64url"),
+          invitedBy: me.userId,
+          expiresAt: new Date(Date.now() + 7 * 86_400_000),
+        })
+        .returning({ id: s.invite.id });
+      results.push(await sendInviteEmail(me.workspaceId, row!.id, me.userId, "invite.sent"));
     }
     revalidatePath("/settings/people");
-    return links;
+    return { results, transport: emailTransport().kind };
+  });
+}
+
+/** Re-sends the same invite email (same link, same expiry) for a pending invite. */
+export async function resendInvite(inviteId: string) {
+  return run(async () => {
+    const me = await requirePermission("people:invite");
+    rateLimit(`invite-resend:${me.userId}`, 10, 60_000);
+    const [inv] = await db
+      .select({ id: s.invite.id, acceptedAt: s.invite.acceptedAt, expiresAt: s.invite.expiresAt })
+      .from(s.invite)
+      .where(and(eq(s.invite.id, z.string().parse(inviteId)), eq(s.invite.workspaceId, me.workspaceId)));
+    if (!inv) throw new UserError("That invite no longer exists.");
+    if (inv.acceptedAt) throw new UserError("This invite was already accepted.");
+    if (inv.expiresAt <= new Date()) throw new UserError("This invite has expired. Revoke it and send a new one.");
+    const result = await sendInviteEmail(me.workspaceId, inv.id, me.userId, "invite.resent");
+    return { result, transport: emailTransport().kind };
   });
 }
 
