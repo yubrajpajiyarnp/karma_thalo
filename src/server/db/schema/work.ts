@@ -82,6 +82,7 @@ export const status = pgTable("status", {
   name: text("name").notNull(),
   order: integer("order").notNull(),
   isDone: boolean("is_done").notNull().default(false),
+  wipLimit: integer("wip_limit"),
   ...timestamps,
 });
 

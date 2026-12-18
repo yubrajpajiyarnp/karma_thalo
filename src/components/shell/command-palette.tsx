@@ -44,7 +44,7 @@ export function CommandPalette({
                 <Item onSelect={() => run(onRaiseEmergency)} icon={<Siren className="size-4 text-critical-text" />}>
                   Raise emergency
                 </Item>
-                <Item onSelect={() => run(() => router.push("/projects"))} icon={<Plus className="size-4" />} hint="C">
+                <Item onSelect={() => run(() => router.push("/my-work?new=1"))} icon={<Plus className="size-4" />} hint="C">
                   New task
                 </Item>
                 <Item onSelect={() => run(onToggleTheme)} icon={<Moon className="size-4 dark:hidden" />}>

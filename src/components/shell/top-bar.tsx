@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogOut, Menu, Moon, Plus, Search, Siren, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,11 @@ export function TopBar({ user, onOpenNav }: { user: { name: string; image: strin
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [emergencyOpen, setEmergencyOpen] = useState(false);
+
+  const newTask = useCallback(() => {
+    router.push("/my-work?new=1");
+    setTimeout(() => document.getElementById("quick-add")?.focus(), 400);
+  }, [router]);
 
   const toggleTheme = useCallback(() => {
     const dark = document.documentElement.classList.toggle("dark");
@@ -37,7 +43,7 @@ export function TopBar({ user, onOpenNav }: { user: { name: string; image: strin
       } else if (e.key === "?") {
         setShortcutsOpen(true);
       } else if (e.key.toLowerCase() === "c") {
-        router.push("/projects"); // TODO(phase-2): open quick-add task dialog instead
+        newTask();
       } else if (e.key.toLowerCase() === "g") {
         lastG = Date.now();
       } else if (e.key.toLowerCase() === "h" && Date.now() - lastG < 1000) {
@@ -51,7 +57,7 @@ export function TopBar({ user, onOpenNav }: { user: { name: string; image: strin
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("kt:raise-emergency", onRaise);
     };
-  }, [router]);
+  }, [router, newTask]);
 
   return (
     <header className="sticky top-0 z-30 flex items-center gap-3 border-b-2 border-outline bg-ground/95 px-4 py-3 backdrop-blur sm:px-6">
@@ -72,20 +78,20 @@ export function TopBar({ user, onOpenNav }: { user: { name: string; image: strin
         <Button variant="critical" size="sm" onClick={() => setEmergencyOpen(true)}>
           <Siren /> <span className="hidden sm:inline">Raise emergency</span>
         </Button>
-        <Button variant="primary" size="sm" className="hidden sm:inline-flex" onClick={() => router.push("/projects")}>
+        <Button variant="primary" size="sm" className="hidden sm:inline-flex" onClick={() => newTask()}>
           <Plus /> Create
         </Button>
         <Button variant="ghost" size="icon" aria-label="Toggle dark mode" onClick={toggleTheme}>
           <Moon className="dark:hidden" />
           <Sun className="hidden dark:block" />
         </Button>
-        <div className="hidden items-center gap-2 md:flex">
+        <Link href="/settings/profile" className="hidden items-center gap-2 rounded-xl px-1 hover:bg-tint md:flex" aria-label="Your profile">
           <Avatar name={user.name} src={user.image} size="sm" presence="online" />
           <div className="leading-tight">
             <p className="text-sm font-semibold">{user.name.split(" ")[0]}</p>
             <p className="font-mono text-[10px] text-muted uppercase">{user.roleName}</p>
           </div>
-        </div>
+        </Link>
         <Button
           variant="ghost"
           size="icon"

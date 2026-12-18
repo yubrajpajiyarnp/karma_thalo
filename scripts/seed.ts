@@ -444,6 +444,26 @@ async function main() {
     kudos: 14,
   });
 
+  // --- task numbers (T-1, T-2…) in creation order, and a few labels ---
+  await pg`
+    update task t set number = n.rn
+    from (select id, row_number() over (partition by workspace_id order by created_at, id) as rn from task where workspace_id = ${W}) n
+    where t.id = n.id`;
+  const labels = await db
+    .insert(s.label)
+    .values([
+      { workspaceId: W, name: "design", color: "#7c5cff" },
+      { workspaceId: W, name: "frontend", color: "#1f8a70" },
+      { workspaceId: W, name: "copy", color: "#ffc233" },
+      { workspaceId: W, name: "client-ask", color: "#e4572e" },
+    ])
+    .returning();
+  const someTasks = await pg<{ id: string; title: string }[]>`select id, title from task where workspace_id = ${W} and completed_at is null`;
+  const labelFor = (title: string) =>
+    /design|style|icons|assets/i.test(title) ? labels[0]! : /build|api|grid|checkout/i.test(title) ? labels[1]! : /copy|notes/i.test(title) ? labels[2]! : null;
+  const tagged = someTasks.flatMap((t) => (labelFor(t.title) ? [{ taskId: t.id, labelId: labelFor(t.title)!.id }] : []));
+  if (tagged.length) await db.insert(s.taskLabel).values(tagged);
+
   // --- a pending invite, to try the invite flow ---
   const token = randomBytes(24).toString("base64url");
   await db.insert(s.invite).values({
