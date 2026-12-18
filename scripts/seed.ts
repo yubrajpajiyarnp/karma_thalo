@@ -497,6 +497,47 @@ async function main() {
   const tagged = someTasks.flatMap((t) => (labelFor(t.title) ? [{ taskId: t.id, labelId: labelFor(t.title)!.id }] : []));
   if (tagged.length) await db.insert(s.taskLabel).values(tagged);
 
+  // --- chat: channels, members, messages, a thread, reactions, a DM; on-call ---
+  const staffKeys = ["anika", "priya", "arjun", "rina", "sam", "rohan", "maya", "bikash"];
+  const mkChannel = async (name: string, kind: "public" | "announcements" | "incident" | "project" | "private" | "dm", topic: string | null, members: string[], extra: { projectId?: string; isPrivate?: boolean } = {}) => {
+    const [c] = await db.insert(s.channel).values({ workspaceId: W, name, kind, topic, ...extra }).returning();
+    await db.insert(s.channelMember).values(members.map((k) => ({ channelId: c!.id, userId: U[k]!, lastReadAt: at(-1, 18) })));
+    return c!;
+  };
+  const general = await mkChannel("general", "public", "Studio-wide chat", staffKeys);
+  await mkChannel("announcements", "announcements", "News from the studio", staffKeys);
+  const designCh = await mkChannel("design", "public", "Crits, references and type nerdery", ["anika", "priya", "rina", "rohan"]);
+  await mkChannel("random", "public", "Momos, memes and music", staffKeys);
+  await mkChannel("incident-room", "incident", "Emergencies. Everyone gets an alert.", staffKeys);
+  for (const pr of projects.filter((x) => x.state !== "done")) {
+    const slug = pr.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    await mkChannel(slug, "project", `Project: ${pr.name}`, pr.members, { projectId: P[pr.name]! });
+  }
+  const say = async (channelId: string, who: string | null, body: string, when: Date, extra: { parentId?: string; urgent?: boolean } = {}) => {
+    const [m] = await db.insert(s.message).values({ workspaceId: W, channelId, authorId: who ? U[who]! : null, system: !who, body, createdAt: when, ...extra }).returning({ id: s.message.id });
+    return m!.id;
+  };
+  await say(general.id, "anika", "Morning all! Reminder: studio lunch on Friday, momos are on me 🥟", at(-1, 9, 5));
+  await say(general.id, "rohan", "Thanks for the warm welcome everyone. Excited to start on Lumen!", at(-1, 9, 40));
+  const q = await say(general.id, "priya", "Who has the Figma seat for the Northwind review? @arjun I think you had it last.", at(0, 9, 12));
+  await say(general.id, "arjun", "Yep, releasing it now.", at(0, 9, 20), { parentId: q });
+  await say(general.id, "priya", "Thank you 🙏", at(0, 9, 21), { parentId: q });
+  const crit = await say(designCh.id, "rina", "Homepage hero v3 is up. Bigger type, calmer colour. Thoughts before I send to Lumen?", at(0, 10, 2));
+  await say(designCh.id, "priya", "Much better. Can we try the marigold CTA on the dark band?", at(0, 10, 15));
+  await say(designCh.id, "rohan", "Love it. The kerning on the headline is chef's kiss.", at(0, 10, 31));
+  await db.insert(s.messageReaction).values([
+    { messageId: crit, userId: U.priya!, emoji: "🎉" },
+    { messageId: crit, userId: U.anika!, emoji: "👍" },
+    { messageId: crit, userId: U.rohan!, emoji: "👍" },
+  ]);
+  const dm = await mkChannel(`dm-${[U.priya!, U.rina!].sort().join("-")}`, "dm", null, ["priya", "rina"], { isPrivate: true });
+  await say(dm.id, "priya", "Can you take the client call at 11 tomorrow? I'm double booked.", at(-1, 17, 40));
+  await say(dm.id, "rina", "Sure, send me the agenda.", at(-1, 17, 52));
+  await db.insert(s.onCallShift).values([
+    { workspaceId: W, userId: U.sam!, startsAt: at(-3, 9), endsAt: at(4, 9) },
+    { workspaceId: W, userId: U.arjun!, startsAt: at(4, 9), endsAt: at(11, 9) },
+  ]);
+
   // --- a pending invite, to try the invite flow ---
   const token = randomBytes(24).toString("base64url");
   await db.insert(s.invite).values({

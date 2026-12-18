@@ -5,7 +5,7 @@ import { Siren, UserPlus } from "lucide-react";
 import { NAV } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
-export type SidebarCounts = { inbox?: number; criticalBugs?: number; openIncidents?: number };
+export type SidebarCounts = { inbox?: number; criticalBugs?: number; openIncidents?: number; chat?: number };
 
 export function Sidebar({ workspaceName, counts, canInvite }: { workspaceName: string; counts: SidebarCounts; canInvite: boolean }) {
   const pathname = usePathname();
@@ -28,7 +28,7 @@ export function Sidebar({ workspaceName, counts, canInvite }: { workspaceName: s
 
       {counts.openIncidents ? (
         <Link
-          href="/chat"
+          href="/chat/incident-room"
           className="mb-2 flex items-center gap-2 rounded-xl border-2 border-white bg-critical px-3 py-2 text-sm font-semibold text-white"
         >
           <Siren className="size-4" /> #incident-room · {counts.openIncidents} open
@@ -54,9 +54,11 @@ export function Sidebar({ workspaceName, counts, canInvite }: { workspaceName: s
                 {item.href === "/inbox" && counts.inbox ? (
                   <span className="rounded-full bg-accent px-1.5 font-mono text-[11px] font-semibold text-white">{counts.inbox}</span>
                 ) : null}
-                {item.href === "/chat" && (
-                  <span className="rounded-full border border-current px-1.5 font-mono text-[10px] font-semibold">SOS</span>
-                )}
+                {item.href === "/chat" && counts.openIncidents ? (
+                  <span className="rounded-full bg-critical px-1.5 font-mono text-[10px] font-semibold text-white">SOS</span>
+                ) : item.href === "/chat" && counts.chat ? (
+                  <span className="rounded-full bg-accent px-1.5 font-mono text-[11px] font-semibold text-white">{counts.chat}</span>
+                ) : null}
                 {item.href === "/bugs" && counts.criticalBugs ? (
                   <span className="rounded-full bg-critical px-1.5 font-mono text-[10px] font-semibold text-white">
                     {counts.criticalBugs} critical

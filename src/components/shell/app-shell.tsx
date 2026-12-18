@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Dialog as D } from "radix-ui";
+import { EmergencyAlert } from "@/modules/incidents/components/raise-emergency";
 import { Sidebar, type SidebarCounts } from "./sidebar";
 import { TopBar } from "./top-bar";
 
@@ -10,12 +11,20 @@ export function AppShell({
   workspaceName,
   counts,
   canInvite,
+  projects,
+  canRaise,
+  alerts,
+  ids,
   children,
 }: {
   user: { name: string; image: string | null; roleName: string };
   workspaceName: string;
   counts: SidebarCounts;
   canInvite: boolean;
+  projects: { id: string; name: string }[];
+  canRaise: boolean;
+  alerts: { incidentId: string; title: string; severity: string; startedAt: Date }[];
+  ids: { userId: string; workspaceId: string };
   children: React.ReactNode;
 }) {
   const [navOpen, setNavOpen] = useState(false);
@@ -39,11 +48,12 @@ export function AppShell({
         </D.Portal>
       </D.Root>
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar user={user} onOpenNav={() => setNavOpen(true)} />
+        <TopBar user={user} projects={projects} canRaise={canRaise} onOpenNav={() => setNavOpen(true)} />
         <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
           {children}
         </main>
       </div>
+      <EmergencyAlert pending={alerts} userId={ids.userId} workspaceId={ids.workspaceId} />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { db, schema as s } from "@/server/db";
+import { ensureJobs } from "@/server/jobs";
 import { subscribe } from "@/server/realtime";
 import { getSession } from "@/server/session";
 
@@ -9,6 +10,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   const session = await getSession();
   if (!session) return new Response("Unauthorized", { status: 401 });
+  void ensureJobs();
   const userId = session.user.id;
   const [m] = await db
     .select({ workspaceId: s.membership.workspaceId })

@@ -8,9 +8,20 @@ import { Avatar } from "@/components/ui/avatar";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Kbd } from "@/components/ui/primitives";
 import { authClient } from "@/lib/auth-client";
+import { RaiseEmergencyForm } from "@/modules/incidents/components/raise-emergency";
 import { CommandPalette } from "./command-palette";
 
-export function TopBar({ user, onOpenNav }: { user: { name: string; image: string | null; roleName: string }; onOpenNav: () => void }) {
+export function TopBar({
+  user,
+  projects,
+  canRaise,
+  onOpenNav,
+}: {
+  user: { name: string; image: string | null; roleName: string };
+  projects: { id: string; name: string }[];
+  canRaise: boolean;
+  onOpenNav: () => void;
+}) {
   const router = useRouter();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -75,9 +86,11 @@ export function TopBar({ user, onOpenNav }: { user: { name: string; image: strin
         </span>
       </button>
       <div className="ml-auto flex items-center gap-2">
-        <Button variant="critical" size="sm" onClick={() => setEmergencyOpen(true)}>
-          <Siren /> <span className="hidden sm:inline">Raise emergency</span>
-        </Button>
+        {canRaise && (
+          <Button variant="critical" size="sm" onClick={() => setEmergencyOpen(true)}>
+            <Siren /> <span className="hidden sm:inline">Raise emergency</span>
+          </Button>
+        )}
         <Button variant="primary" size="sm" className="hidden sm:inline-flex" onClick={() => newTask()}>
           <Plus /> Create
         </Button>
@@ -135,12 +148,7 @@ export function TopBar({ user, onOpenNav }: { user: { name: string; image: strin
       </Dialog>
 
       <Dialog open={emergencyOpen} onOpenChange={setEmergencyOpen}>
-        <DialogContent title="Raise emergency" description="Opens #incident-room, pins it red for everyone and sends an @here alert.">
-          {/* TODO(phase-5): real incident form, alerts, acknowledgements and escalation. */}
-          <div className="rounded-xl border-2 border-dashed border-outline bg-tint p-4 text-sm">
-            The emergency room is built in Phase 5. Until then, post in your team channel and call the on-call person directly.
-          </div>
-        </DialogContent>
+        {emergencyOpen && <RaiseEmergencyForm projects={projects} onDone={() => setEmergencyOpen(false)} />}
       </Dialog>
     </header>
   );
