@@ -24,7 +24,7 @@ function refresh() {
 }
 
 // ---------------- Meetings ----------------
-// TODO(phase-7): reminder notifications 15 min before each meeting and lead follow-up (pg-boss job).
+// TODO(phase-7): reminder notifications 15 min before each meeting and lead follow-up (src/server/jobs.ts).
 
 const MeetingInput = z
   .object({

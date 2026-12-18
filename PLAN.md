@@ -28,44 +28,44 @@ Status legend: [x] done · [~] partly done · [ ] not started
 
 Demo: `docker compose up -d && pnpm i && pnpm db:migrate && pnpm db:seed && pnpm dev`, then sign in as `priya@karmathalo.test` / `demo-password-123`.
 
-## Phase 1 — People & photos
-- [ ] P1-01 Invite single + CSV, role/team/start date, rate limited
-- [ ] P1-02 Onboarding: name, photo upload + circle crop, timezone, working hours, emergency phone
-- [ ] P1-03 Signed uploads to MinIO; sharp resize to 64/128/256
-- [ ] P1-04 Welcome checklist
-- [ ] P1-05 Directory with photo cards, workload, skills
-- [ ] P1-06 Presence (online / meeting / leave / new)
-- [ ] P1-07 Deactivate + reassign open work
+## Phase 1 — People & photos ✓ (ef06cf4)
+- [x] P1-01 Invite single + CSV, role/team/start date, rate limited
+- [x] P1-02 Onboarding: name, photo upload + circle crop, timezone, working hours, emergency phone
+- [x] P1-03 Uploads to S3 (RustFS in dev); sharp resize to 64/128/256
+- [x] P1-04 Welcome checklist
+- [x] P1-05 Directory with photo cards, workload, skills
+- [~] P1-06 Presence (online / meeting / leave / new): people set it themselves; not yet automatic
+- [x] P1-07 Deactivate + reassign open work
 
-## Phase 2 — Projects, stages & Kanban
-- [ ] P2-01 Portfolio page (cards / table)
-- [ ] P2-02 Project stages editor with step owners; owner-change notification
-- [ ] P2-03 Board (dnd-kit), list, table views; WIP limits, swimlanes, quick add
-- [ ] P2-04 Task side panel: description, checklist, dates, estimate, timer, deps, custom fields, attachments
-- [ ] P2-05 Comments with @mentions, activity log, My Work, saved views, recurring tasks, templates
+## Phase 2 — Projects, stages & Kanban ✓ (4ee4f94)
+- [x] P2-01 Portfolio page (cards / table)
+- [x] P2-02 Project stages editor with step owners; owner-change notification
+- [x] P2-03 Board (dnd-kit), list, table views; WIP limits, swimlanes, quick add
+- [x] P2-04 Task side panel: description, checklist, dates, estimate, timer, deps, custom fields, attachments
+- [x] P2-05 Comments with @mentions, activity log, My Work, saved views, recurring tasks, templates
 
-## Phase 3 — Home dashboard
-- [~] P3-01 Critical banner, greeting, portfolio numbers, running-projects table, team today, announcement — **built in Phase 0 on seeded data** so the shell has a real home page; finish with live tasks/meetings once Phases 2 and 4 land
-- [ ] P3-02 Member-scoped dashboard variant
+## Phase 3 — Home dashboard ✓
+- [x] P3-01 Critical banner, greeting, portfolio numbers, running-projects table, team today, announcement, on live tasks and meetings (recurring meetings expanded)
+- [x] P3-02 Member-scoped variant: members see only their projects and never money
 
-## Phase 4 — Calendar, meetings & client leads
-- [ ] P4-01 Layered calendar: day/week/month/agenda + Team view
-- [ ] P4-02 Client lead form, calendar row, "Leads this week" table, convert to client + project
-- [ ] P4-03 Meetings, availability, free/busy, ICS invites, reminders
-- [ ] P4-04 Booking links (public, no account), personal ICS feed
+## Phase 4 — Calendar, meetings & client leads ✓ (6a28f52)
+- [x] P4-01 Layered calendar: day/week/month/agenda + Team view
+- [x] P4-02 Client lead form, calendar row, "Leads this week" table, convert to client + project
+- [~] P4-03 Meetings, availability, free/busy, ICS invites; reminders come with the Phase 7 job runner
+- [x] P4-04 Booking links (public, no account), personal ICS feed
 
-## Phase 5 — Chat & emergency room
-- [ ] P5-01 Realtime server (Socket.IO) in docker-compose
-- [ ] P5-02 Channels, threads, DMs, presence, unread
-- [ ] P5-03 Incidents, @here alerts, acknowledgements, escalation via `Notifier` (Twilio behind interface), on-call rotation, checklist, post-mortem draft
+## Phase 5 — Chat & emergency room ✓ (e0b69fa)
+- [x] P5-01 Realtime server: SSE + Postgres LISTEN/NOTIFY instead of Socket.IO (DECISIONS #16)
+- [x] P5-02 Channels, threads, DMs, unread, reactions, message → task
+- [x] P5-03 Incidents, @here alerts, acknowledgements, escalation via the `escalation` interface (Twilio off without keys), on-call rotation, checklist, post-mortem draft
 
-## Phase 6 — Bugs & QA
-- [ ] P6-01 Bug list with severity tiles + filters, detail panel
-- [ ] P6-02 Test cases, suites, runs; failed result → bug
-- [ ] P6-03 Critical bug → banner + one-click incident
+## Phase 6 — Bugs & QA ✓
+- [x] P6-01 Bug list with severity tiles + filters (status, project, search, mine), detail panel, CSV export
+- [x] P6-02 Test cases, suites, runs; failed result → prefilled bug, linked to the result
+- [x] P6-03 Critical bug → banner + one-click incident
 
 ## Phase 7 — Notifications & automations
-- [ ] P7-01 Inbox, email, web push, preferences, digests (pg-boss)
+- [ ] P7-01 Inbox, email, web push, preferences, digests (in-process jobs)
 - [ ] P7-02 Automation builder (when → if → then)
 
 ## Phase 8 — Whiteboards & docs
@@ -84,12 +84,10 @@ Demo: `docker compose up -d && pnpm i && pnpm db:migrate && pnpm db:seed && pnpm
 
 | Where | What | Real in |
 |---|---|---|
-| `src/server/email.ts` | Sends via SMTP to Mailpit in dev; Resend adapter not wired | Phase 7 |
+| `src/server/email.ts` | Sends via SMTP (Mailpit in dev); Resend adapter not wired | Phase 7 |
+| `src/modules/calendar/server/actions.ts` | No reminder before meetings or lead follow-ups yet | Phase 7 |
 | Sidebar links to unbuilt modules | Open a "coming in phase X" page | Their phase |
-| Dashboard "My tasks today" / "Today's meetings" | Read from seeded tasks/meetings tables, no editing yet | Phases 2, 4 |
-| Presence | Stored column on membership, not live | Phase 1/5 |
-| Raise emergency button | Opens a dialog describing the Phase 5 flow | Phase 5 |
-| "C" shortcut / Create button | Go to /projects; quick-add task dialog comes with tasks | Phase 2 |
-| Day boundaries for "today" | Server-local time, not each user's own time zone | Phase 1 |
-| Sidebar critical-bug count | Workspace-wide; the dashboard banner is project-scoped | Phase 6 |
-| Ideas in seed | No ideas table yet | Phase 10 |
+| Presence | People set their own status; not derived from activity or the calendar | Phase 10 |
+| Day boundaries for "today" on the dashboard | Server-local time, not each user's own time zone | Phase 10 |
+| SMS and phone escalation | Logged to the console and the incident timeline until Twilio keys are set | When keys exist |
+| Sidebar critical-bug count | Workspace-wide; the dashboard banner is project-scoped | Phase 10 |

@@ -35,3 +35,8 @@ export function bytes(n: number) {
   if (n < 1024 ** 2) return `${(n / 1024).toFixed(0)} KB`;
   return `${(n / 1024 ** 2).toFixed(1)} MB`;
 }
+
+/** Split free-text steps into lines, dropping the "1." / "2)" people type themselves. */
+export function stepLines(text: string | null | undefined) {
+  return (text ?? "").split("\n").map((l) => l.replace(/^\s*\d+[.)]\s*/, "").trim()).filter(Boolean);
+}

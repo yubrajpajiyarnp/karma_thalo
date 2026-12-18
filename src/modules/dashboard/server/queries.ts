@@ -149,7 +149,7 @@ export async function getDashboard(me: CurrentMember, now = new Date()) {
 
   // My tasks: open, due by end of today (overdue included).
   const endOfToday = new Date(now);
-  // TODO(phase-1): use the member's own time zone (user.timezone); server-local for now.
+  // TODO(phase-10): use the member's own time zone (user.timezone); server-local for now.
   endOfToday.setHours(23, 59, 59, 999);
   const myTasks = await db
     .select({

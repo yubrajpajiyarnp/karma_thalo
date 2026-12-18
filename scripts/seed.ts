@@ -345,8 +345,16 @@ async function main() {
     [119, "Dark mode logo low contrast", "low", 4, "open", "Brand sprint", "rina", null],
     [117, "Tooltip clipped on small screens", "medium", 3, "verified", "कर्म थलो (internal)", "sam", null],
   ] as const;
+  const BUG_STEPS: Record<number, [string, string]> = {
+    142: ["1. Add a tea sampler to the cart\n2. Pay with a test card on a slow connection\n3. When it spins, tap Pay again", "One charge; the second tap is ignored."],
+    139: ["1. Tap Forgot password and reset it from the email\n2. Return to the app\n3. Sign in with the new password", "Signed in with the new password."],
+    137: ["1. Enable notifications\n2. Have a teammate mention you\n3. Watch the lock screen", "One notification per mention."],
+    131: ["1. Open Shop → Green tea\n2. Tick “On sale”\n3. Sort by price", "Only sale items, sorted by sale price."],
+  };
+  const bugIds: Record<number, string> = {};
   for (const [number, title, severity, priority, status, project, assignee, fixBy] of bugs) {
-    await db.insert(s.bug).values({
+    const [steps, expected] = BUG_STEPS[number] ?? ["1. Open the page\n2. Follow the flow\n3. Observe the problem", "Works once, as designed."];
+    const [brow] = await db.insert(s.bug).values({
       workspaceId: W,
       number,
       title,
@@ -357,12 +365,43 @@ async function main() {
       reporterId: U.bikash,
       assigneeId: U[assignee],
       environment: "Production · iOS 18 / Chrome 131",
-      steps: "1. Open the app\n2. Follow the flow\n3. Observe the problem",
-      expected: "Works once, as designed.",
+      steps,
+      expected,
       actual: title + ".",
       fixBy,
-    });
+    }).returning({ id: s.bug.id });
+    bugIds[number] = brow!.id;
   }
+
+  // --- QA: test cases by suite, and one run part-way through ---
+  const cases = [
+    ["Mobile app v2", "Checkout", "Pay with a saved card", "1. Add any item to the cart\n2. Choose the saved card\n3. Tap Pay", "Order confirmed, one charge."],
+    ["Mobile app v2", "Checkout", "Retry after a declined card", "1. Pay with the decline test card\n2. Switch to a good card\n3. Tap Pay", "One charge on the good card."],
+    ["Mobile app v2", "Checkout", "Apply a discount code", "1. Enter SPRING10 at checkout", "Total drops by 10%."],
+    ["Mobile app v2", "Sign in", "Sign in with email", "1. Enter email and password\n2. Tap Sign in", "Lands on Home."],
+    ["Mobile app v2", "Sign in", "Reset a forgotten password", "1. Tap Forgot password\n2. Follow the email link\n3. Sign in with the new password", "Signed in with the new password."],
+    ["Website rebuild", "Navigation", "Footer links go to the right pages", "1. Scroll to the footer\n2. Open each link", "Every link opens the right page."],
+    ["Website rebuild", "Navigation", "Menu works on a phone", "1. Open the site at 375px wide\n2. Open and close the menu", "Menu opens, closes and traps focus."],
+    [null, "Accessibility", "Keyboard-only walk-through", "1. Unplug the mouse\n2. Tab through the main flow", "Every control reachable, focus always visible."],
+    [null, "Accessibility", "Text zoom to 200%", "1. Zoom the browser to 200%", "Nothing overlaps or is cut off."],
+  ] as const;
+  const caseIds: string[] = [];
+  for (const [project, suite, title, steps, expected] of cases) {
+    const [c] = await db.insert(s.testCase).values({ workspaceId: W, projectId: project ? P[project] : null, suite, title, steps, expected }).returning({ id: s.testCase.id });
+    caseIds.push(c!.id);
+  }
+  const [qaRun] = await db.insert(s.testRun).values({ workspaceId: W, projectId: P["Mobile app v2"], name: "Mobile 2.4 regression", environment: "Staging · iPhone 15 / iOS 18", createdBy: U.bikash }).returning({ id: s.testRun.id });
+  const outcomes: [number, "passed" | "failed" | "blocked" | "untested", string | null, number | null][] = [
+    [0, "passed", null, null],
+    [1, "failed", "Charged twice when the retry spinner hangs.", 142],
+    [2, "passed", null, null],
+    [3, "passed", null, null],
+    [4, "blocked", "Reset emails aren't arriving on staging.", null],
+    [7, "untested", null, null],
+    [8, "untested", null, null],
+  ];
+  for (const [i, status, note, bugNo] of outcomes)
+    await db.insert(s.testResult).values({ workspaceId: W, runId: qaRun!.id, caseId: caseIds[i]!, status, note, bugId: bugNo ? bugIds[bugNo] : null, testedBy: status === "untested" ? null : U.bikash });
 
   // --- client leads: 4 in each status. 555-01xx numbers are reserved fictional numbers. ---
   const leadNames = [
