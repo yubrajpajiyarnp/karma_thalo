@@ -37,7 +37,7 @@ Demo sign-ins all use the password `demo-password-123`:
 | Rina, Sam, Rohan | `rina@…`, `sam@…`, `rohan@…` | Members |
 | Tara (Lumen Coffee) | `tara@karmathalo.test` | Client: sees only the client portal |
 
-**Email in development goes to Mailpit, http://localhost:8025**: invites, password resets, magic links, meeting invites, reminders and digests all land there, and nothing reaches real inboxes. To send real email, set SMTP or Resend (see [docs/deploy.md#email](docs/deploy.md#email)), then use **Settings → Notifications → Send me a test email**.
+**Email** goes out through Gmail SMTP when `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` (an App Password) and `MAIL_FROM` are set in `.env`; check with `pnpm test-email -- you@example.com` (see [docs/deploy.md#email](docs/deploy.md#email)). Without SMTP settings, development mail lands in Mailpit at http://localhost:8025 and reaches nobody. `pnpm test:e2e` always uses Mailpit, on its own server at port 3100.
 
 ## What's in it
 
@@ -66,9 +66,10 @@ See **[docs/deploy.md](docs/deploy.md)**: a VPS with Docker (recommended: `docke
 | `pnpm db:generate` / `pnpm db:migrate` | Drizzle migrations (committed in `drizzle/`) |
 | `pnpm db:seed` | Reset and seed the demo workspace |
 | `pnpm test` | Vitest unit tests |
-| `pnpm test:e2e` | Playwright end-to-end and accessibility tests (needs the dev server, a seeded DB and Mailpit) |
+| `pnpm test:e2e` | Playwright end-to-end and accessibility tests (starts its own server on :3100 with Mailpit as the mail transport; needs a seeded DB and Mailpit) |
 | `pnpm lint` / `pnpm typecheck` / `pnpm format` | Quality gates (also run by the pre-commit hook) |
 | `pnpm vapid` | Generate a web-push key pair |
+| `pnpm test-email -- you@example.com [--invite]` | Log in to the mail server, send one email and print the server's reply (`email:test` is the same) |
 | `pnpm tsx scripts/icons.ts` / `scripts/avatars.ts` | Regenerate app icons / demo avatars |
 
 ## Layout

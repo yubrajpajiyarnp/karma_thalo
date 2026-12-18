@@ -102,30 +102,40 @@ Back up the `storagedata` volume too (or rely on your S3 provider's versioning).
 
 ## Email
 
-Email goes out for invites, password resets, magic links, meeting invites, reminders, digests and alerts. In development everything lands in **Mailpit** (http://localhost:8025) and nothing reaches real inboxes. That's on purpose.
+Email goes out for invites, password resets, magic links, meeting invites, reminders, digests and alerts.
 
-For real delivery, set **one** of these in `.env.production`:
-
-**Resend** (simplest): create an API key, verify your domain, then
+**Gmail SMTP (what this install uses)**
 
 ```env
-RESEND_API_KEY=re_…
-EMAIL_FROM="कर्म थलो <work@yourstudio.com>"
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_SECURE=true                     # TLS from the start; use 587 + false if 465 is blocked
+SMTP_USER=your-account@gmail.com
+SMTP_PASS=xxxxxxxxxxxxxxxx           # a 16-character App Password, not the account password
+MAIL_FROM="कर्म थलो"                  # display name; the address is always SMTP_USER
 ```
 
-**Any SMTP server** (Postmark, SendGrid, Mailgun, Amazon SES, Google Workspace…):
+1. Turn on 2-Step Verification for the Google account.
+2. Google Account → Security → 2-Step Verification → **App passwords**: create one named "कर्म थलो" and paste it into `SMTP_PASS` (spaces don't matter).
+3. Restart the server. It logs in to Gmail at boot and logs one line: `[email] ready: smtp via smtp.gmail.com:465 (TLS)`, or `[email] NOT ready: …` with the reason (wrong App Password, blocked port…). No credentials are logged.
 
-```env
-SMTP_HOST=smtp.postmarkapp.com
-SMTP_PORT=587
-SMTP_USER=…
-SMTP_PASS=…
-SMTP_SECURE=false        # true only for port 465
-EMAIL_FROM="कर्म थलो <work@yourstudio.com>"
-```
+Emails go out **from** the Gmail account with the `MAIL_FROM` name; invite replies go to the admin who sent the invite (Reply-To). Gmail caps sending at about 500 messages a day; a larger team should move to a sending provider (below). If port 465 times out, the app retries once on 587 with STARTTLS and logs a hint to change `.env`.
 
-Gmail / Google Workspace works with `smtp.gmail.com`, port 465, `SMTP_SECURE=true`, and an **app password** (not your normal password; needs 2-step verification).
+**Choosing a transport**
 
-Then open **Settings → Notifications → Email delivery** and press **Send me a test email**. The card shows whether mail goes to the local test inbox or to a real provider, and shows the provider's error if sending fails.
+| `MAIL_TRANSPORT` | Goes to | Needs |
+|---|---|---|
+| unset | `smtp` when `SMTP_HOST` names a real server, else `resend` when `RESEND_API_KEY` is set, else `mailpit` in development | |
+| `smtp` | Any SMTP server (Gmail, Postmark, SendGrid, Mailgun, Amazon SES…) | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` |
+| `resend` | Resend's API | `RESEND_API_KEY` |
+| `mailpit` | The local test inbox at http://localhost:8025. **Nothing reaches real inboxes.** The e2e tests force this. | `docker compose up -d mailpit` |
 
-To keep mail out of spam, set up SPF and DKIM for the sending domain as your provider explains.
+With a sending provider (not Gmail) the address in `MAIL_FROM` (`"कर्म थलो <work@yourstudio.com>"`) is used and must be on a domain you verified; for Resend, until the domain is verified it only delivers to your own address (other recipients get a 403, which the invite page shows). `EMAIL_FROM` from older configs is still read as a fallback.
+
+**Check delivery**
+
+- From the shell: `pnpm test-email -- you@example.com` (add `--invite` for a sample invite email; `pnpm email:test` is the same). It logs in first, then prints the server's reply, e.g. `250 2.0.0 OK … gsmtp`, or the exact error with a hint. The recipient and the sender address are printed masked.
+- In the app: **Settings → Notifications → Email delivery → Send me a test email**, and the invite page itself, which reports per person whether the server accepted the email and offers **Copy link** when it didn't. Pending invites have **Resend** next to **Revoke**.
+- The server log has one line per email: `[email] sent via smtp to=*@domain id=… response="250 …"` or `[email] send failed transport=… status=… code=… to=*@domain: <server message>`.
+
+To keep mail out of spam, publish SPF, DKIM (and ideally DMARC) records for the sending domain as your provider explains.
