@@ -327,7 +327,7 @@ export const whiteboard = pgTable("whiteboard", {
   title: text("title").notNull(),
   projectId: text("project_id").references(() => project.id, { onDelete: "cascade" }),
   clientId: text("client_id").references(() => client.id, { onDelete: "cascade" }),
-  scene: jsonb("scene").$type<{ elements: unknown[]; files?: Record<string, unknown> }>().notNull().default({ elements: [] }),
+  scene: jsonb("scene").$type<{ elements: unknown[]; files?: Record<string, unknown>; skeleton?: unknown[] }>().notNull().default({ elements: [] }),
   version: integer("version").notNull().default(0),
   shareToken: text("share_token"),
   clientVisible: boolean("client_visible").notNull().default(false),
@@ -346,6 +346,39 @@ export const doc = pgTable("doc", {
   updatedBy: text("updated_by").references(() => user.id),
   ...timestamps,
 });
+
+/** Snapshots of a doc, taken on save at most every 10 minutes per editor, and before a restore. */
+export const docRevision = pgTable(
+  "doc_revision",
+  {
+    id: id(),
+    docId: text("doc_id")
+      .notNull()
+      .references(() => doc.id, { onDelete: "cascade" }),
+    version: integer("version").notNull(),
+    title: text("title").notNull(),
+    content: jsonb("content").$type<Record<string, unknown>>().notNull(),
+    createdBy: text("created_by").references(() => user.id),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("doc_revision_doc").on(t.docId, t.createdAt)],
+);
+
+/** A sticky on a whiteboard turned into a task. */
+export const whiteboardLink = pgTable(
+  "whiteboard_link",
+  {
+    boardId: text("board_id")
+      .notNull()
+      .references(() => whiteboard.id, { onDelete: "cascade" }),
+    elementId: text("element_id").notNull(),
+    taskId: text("task_id")
+      .notNull()
+      .references(() => task.id, { onDelete: "cascade" }),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.boardId, t.elementId] })],
+);
 
 // ---------- Phase 9: client portal ----------
 export const approvalStatus = pgEnum("approval_status", ["pending", "approved", "changes_requested"]);

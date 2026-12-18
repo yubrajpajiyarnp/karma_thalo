@@ -70,9 +70,9 @@ Demo: `docker compose up -d && pnpm i && pnpm db:migrate && pnpm db:seed && pnpm
 - [x] P7-03 Reminder jobs: 15 min before meetings (recurring included), lead follow-ups when due
 - [x] P7-04 Audit log with filters; CSV exports are logged
 
-## Phase 8 — Whiteboards & docs
-- [ ] P8-01 Excalidraw + Yjs, templates, sticky → task
-- [ ] P8-02 Tiptap docs with co-editing, file library
+## Phase 8 — Whiteboards & docs ✓
+- [x] P8-01 Excalidraw boards per project with live sync (scene merge over SSE, DECISIONS #17), presence, templates (brainstorm, retro, user flow, moodboard), sticky → task with links back, PNG/SVG export, read-only share links, client-visible flag
+- [x] P8-02 Tiptap docs with autosave, live updates and conflict choice (DECISIONS #24), version history with restore; file library with versions and client sharing (DECISIONS #25)
 
 ## Phase 9 — Client portal
 - [ ] P9-01 Client spaces, approvals, requests, current step, shared incident updates

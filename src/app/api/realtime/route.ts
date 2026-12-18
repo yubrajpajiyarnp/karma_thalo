@@ -43,6 +43,9 @@ export async function GET(req: Request) {
     } else if (kind === "board") {
       const [b] = await db.select({ ws: s.whiteboard.workspaceId }).from(s.whiteboard).where(eq(s.whiteboard.id, id)).limit(1);
       if (b?.ws === m.workspaceId) allowed.push(ch);
+    } else if (kind === "doc") {
+      const [d] = await db.select({ ws: s.doc.workspaceId }).from(s.doc).where(eq(s.doc.id, id)).limit(1);
+      if (d?.ws === m.workspaceId) allowed.push(ch);
     } else if (kind === "incident") {
       const [i] = await db.select({ ws: s.incident.workspaceId }).from(s.incident).where(eq(s.incident.id, id)).limit(1);
       if (i?.ws === m.workspaceId) allowed.push(ch);

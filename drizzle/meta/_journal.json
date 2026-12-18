@@ -29,6 +29,20 @@
       "when": 1797598760836,
       "tag": "0003_phase7_notify",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797599729308,
+      "tag": "0004_phase8_docs_boards",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797599737129,
+      "tag": "0005_grant_doc_edit",
+      "breakpoints": true
     }
   ]
 }

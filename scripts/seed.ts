@@ -577,6 +577,47 @@ async function main() {
     { workspaceId: W, userId: U.arjun!, startsAt: at(4, 9), endsAt: at(11, 9) },
   ]);
 
+  // --- docs and whiteboards (Phase 8) ---
+  const para = (text: string) => ({ type: "paragraph", content: [{ type: "text", text }] });
+  const heading = (text: string, level = 2) => ({ type: "heading", attrs: { level }, content: [{ type: "text", text }] });
+  const bullets = (items: string[]) => ({ type: "bulletList", content: items.map((t) => ({ type: "listItem", content: [para(t)] })) });
+  await db.insert(s.doc).values([
+    {
+      workspaceId: W,
+      projectId: P["Website rebuild"],
+      title: "Homepage brief",
+      content: {
+        type: "doc",
+        content: [
+          heading("Goal"),
+          para("A homepage that sells the spring menu in five seconds and gets people to order ahead."),
+          heading("Must have"),
+          bullets(["Hero with the seasonal drink and one clear button", "Store finder above the fold on phones", "Loads in under 2 seconds on 4G"]),
+          heading("Not now"),
+          bullets(["Loyalty programme (phase 2)", "Blog redesign"]),
+        ],
+      },
+      version: 1,
+      createdBy: U.priya,
+      updatedBy: U.rina,
+    },
+    {
+      workspaceId: W,
+      projectId: null,
+      title: "How we run client kickoffs",
+      content: { type: "doc", content: [heading("Before the call"), bullets(["Send the agenda a day ahead", "Book 45 minutes, not an hour"]), heading("On the call"), bullets(["Goals, then constraints, then dates", "Agree who approves what"])] },
+      version: 1,
+      createdBy: U.anika,
+      updatedBy: U.anika,
+    },
+  ]);
+  const { TEMPLATES } = await import("../src/lib/scene");
+  await db.insert(s.whiteboard).values([
+    { workspaceId: W, projectId: P["Website rebuild"], title: "Spring campaign board", scene: { elements: [], skeleton: TEMPLATES.brainstorm!.elements() }, createdBy: U.rina, clientVisible: true },
+    { workspaceId: W, projectId: P["Mobile app v2"], title: "Checkout flow", scene: { elements: [], skeleton: TEMPLATES.userflow!.elements() }, createdBy: U.arjun },
+    { workspaceId: W, projectId: null, title: "November retro", scene: { elements: [], skeleton: TEMPLATES.retro!.elements() }, createdBy: U.priya },
+  ]);
+
   // --- automations (Phase 7) ---
   await db.insert(s.automation).values([
     {

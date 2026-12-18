@@ -2,6 +2,11 @@ import type { NextConfig } from "next";
 
 // cacheComponents is off on purpose: see DECISIONS.md #2.
 const nextConfig: NextConfig = {
+  experimental: {
+    // Uploads (bug screenshots, library files, whiteboard scenes) go through server actions.
+    // Each file is still checked against MAX_UPLOAD_BYTES (10 MB) on the server. DECISIONS #23.
+    serverActions: { bodySizeLimit: "25mb" },
+  },
   turbopack: {
     rules: {
       "*.css": {

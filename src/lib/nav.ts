@@ -1,20 +1,4 @@
-import {
-  Bug,
-  CalendarDays,
-  ClipboardCheck,
-  Contact,
-  FolderKanban,
-  Home,
-  Inbox,
-  Lightbulb,
-  LineChart,
-  ListTodo,
-  MessagesSquare,
-  PenTool,
-  Settings,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
+import { Bug, CalendarDays, ClipboardCheck, Contact, FileText, FolderKanban, Home, Inbox, Lightbulb, LineChart, ListTodo, MessagesSquare, PenTool, Settings, Users, type LucideIcon } from "lucide-react";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon; phase: number; blurb: string };
 
@@ -40,6 +24,7 @@ export const NAV: NavItem[] = [
     phase: 8,
     blurb: "Live canvases per project and client; stickies become tasks.",
   },
+  { href: "/docs", label: "Docs & files", icon: FileText, phase: 8, blurb: "Briefs, notes and post-mortems, plus every file in one library." },
   { href: "/ideas", label: "Ideas", icon: Lightbulb, phase: 10, blurb: "Vote on ideas and turn the best into work." },
   { href: "/chat", label: "Team chat", icon: MessagesSquare, phase: 5, blurb: "Channels, threads, DMs and the emergency room." },
   { href: "/qa", label: "QA & Testing", icon: ClipboardCheck, phase: 6, blurb: "Test cases, suites and runs." },
