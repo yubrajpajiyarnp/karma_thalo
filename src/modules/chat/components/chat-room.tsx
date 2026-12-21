@@ -1,7 +1,7 @@
 "use client";
-import { useEffect, useLayoutEffect, useOptimistic, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { CheckSquare, MessageSquare, Pencil, SendHorizontal, Siren, SmilePlus, Trash2, X } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ import { FormMessage, Label, Select } from "@/components/ui/primitives";
 import { fmt, taskKey } from "@/lib/format";
 import { useRealtime } from "@/lib/use-realtime";
 import { cn } from "@/lib/utils";
-import { deleteMessage, editMessage, markRead, messageToTask, sendMessage, toggleReaction } from "../server/actions";
+import { deleteMessage, editMessage, messageToTask, sendMessage, toggleReaction } from "../server/actions";
 import type { ChatMessage } from "../server/queries";
 import { MessageBody } from "./message-body";
 
@@ -19,10 +19,22 @@ const noopSubscribe = () => () => {};
 
 type Ctx = { me: string; meName: string; meImage: string | null; channelId: string; channelName: string; projects: { id: string; name: string }[] };
 
+// Messages live in this component's state: a new message fetches only what's new from
+// /api/chat/messages (a few KB) instead of re-rendering the whole page for everyone.
+const ChatSync = createContext<() => void>(() => {});
+
+type Json = Omit<ChatMessage, "createdAt" | "editedAt" | "lastReplyAt"> & { createdAt: string; editedAt: string | null; lastReplyAt: string | null };
+const revive = (m: Json): ChatMessage => ({ ...m, createdAt: new Date(m.createdAt), editedAt: m.editedAt ? new Date(m.editedAt) : null, lastReplyAt: m.lastReplyAt ? new Date(m.lastReplyAt) : null });
+const isTmp = (m: ChatMessage) => m.id.startsWith("tmp-");
+
+function markReadSoon(channelId: string) {
+  void fetch("/api/chat/read", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ channelId }), keepalive: true }).catch(() => {});
+}
+
 export function ChatRoom({
   ctx,
-  messages,
-  thread,
+  messages: initial,
+  thread: initialThread,
   canPost,
   urgentAllowed,
   placeholder,
@@ -34,62 +46,155 @@ export function ChatRoom({
   urgentAllowed: boolean;
   placeholder: string;
 }) {
-  const router = useRouter();
-  const [optimistic, addOptimistic] = useOptimistic(messages, (list, m: ChatMessage) => [...list, m]);
+  const [msgs, setMsgs] = useState(initial);
+  const [thread, setThread] = useState(initialThread);
+  // New server props (navigation, thread opened/closed): start from them.
+  const [seed, setSeed] = useState({ initial, initialThread });
+  if (seed.initial !== initial || seed.initialThread !== initialThread) {
+    setSeed({ initial, initialThread });
+    setMsgs(initial);
+    setThread(initialThread);
+  }
   const list = useRef<HTMLDivElement>(null);
   const [toTask, setToTask] = useState<ChatMessage | null>(null);
-
-  useRealtime([`channel:${ctx.channelId}`], () => router.refresh());
-
-  // Mark read when opening and whenever new messages arrive while open.
-  const last = messages.at(-1)?.id;
+  const latest = useRef({ msgs, threadId: thread?.[0]?.id ?? null });
   useEffect(() => {
-    void markRead(ctx.channelId);
-  }, [ctx.channelId, last]);
+    latest.current = { msgs, threadId: thread?.[0]?.id ?? null };
+  });
 
+  // One fetch at a time; events arriving meanwhile collapse into one follow-up fetch.
+  const queue = useRef<{ busy: boolean; next: "after" | "full" | null }>({ busy: false, next: null });
+  const load = useCallback(
+    async (mode: "after" | "full") => {
+      const qd = queue.current;
+      if (qd.busy) {
+        qd.next = qd.next === "full" || mode === "full" ? "full" : "after";
+        return;
+      }
+      qd.busy = true;
+      try {
+        const { msgs: cur, threadId } = latest.current;
+        const q = new URLSearchParams({ channel: ctx.channelId });
+        const last = cur.filter((m) => !isTmp(m)).at(-1);
+        if (mode === "after" && last) q.set("after", new Date(last.createdAt).toISOString());
+        if (threadId) q.set("thread", threadId);
+        const res = await fetch(`/api/chat/messages?${q}`, { cache: "no-store" });
+        if (res.ok) {
+          const body = (await res.json()) as { messages: Json[]; thread: Json[] | null; partial: boolean };
+          const incoming = body.messages.map(revive);
+          setMsgs((now) => {
+            // Drop my pending copies once the real message is here.
+            const pending = now.filter((m) => isTmp(m) && !incoming.some((i) => i.mine && i.body === m.body));
+            if (!body.partial) return [...incoming, ...pending];
+            const have = new Set(now.map((m) => m.id));
+            return [...now.filter((m) => !isTmp(m)), ...incoming.filter((m) => !have.has(m.id)), ...pending];
+          });
+          if (body.thread) setThread(body.thread.map(revive));
+        }
+      } finally {
+        qd.busy = false;
+        const next = qd.next;
+        qd.next = null;
+        if (next) void load(next);
+      }
+    },
+    [ctx.channelId],
+  );
+  const sync = useCallback(() => void load("full"), [load]);
+
+  useRealtime(
+    [`channel:${ctx.channelId}`],
+    (_c, data) => {
+      const d = data as { type?: string; id?: string; parentId?: string | null };
+      // A new top-level message: fetch only what's after the last one (unless it's already here).
+      if (d.type === "message" && d.id && !d.parentId) {
+        if (latest.current.msgs.some((m) => m.id === d.id)) return;
+        void load("after");
+      } else void load("full"); // edits, deletes, reactions, thread replies
+    },
+    sync, // (re)connected: catch up on anything missed
+  );
+
+  // Mark read when opening, when someone else's message arrives, and when the tab comes back.
+  const lastOther = msgs.filter((m) => !m.mine && !isTmp(m)).at(-1)?.id;
+  useEffect(() => {
+    if (!document.hidden) markReadSoon(ctx.channelId);
+  }, [ctx.channelId, lastOther]);
+  useEffect(() => {
+    const onVis = () => !document.hidden && markReadSoon(ctx.channelId);
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, [ctx.channelId]);
+
+  // Keep the view pinned to the bottom when it was already there (or I just sent something).
+  const pinned = useRef(true);
   useLayoutEffect(() => {
     const el = list.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [optimistic.length, ctx.channelId]);
+    if (el && (pinned.current || msgs.at(-1)?.mine)) el.scrollTop = el.scrollHeight;
+  }, [msgs, ctx.channelId]);
 
   return (
-    <div className="flex min-h-0 flex-1">
-      <div className="flex min-w-0 flex-1 flex-col">
-        <div ref={list} className="min-h-0 flex-1 overflow-y-auto px-4 py-4" aria-live="polite" aria-relevant="additions">
-          <MessageList messages={optimistic} onTask={setToTask} />
+    <ChatSync.Provider value={sync}>
+      <div className="flex min-h-0 flex-1">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div
+            ref={list}
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+            }}
+            className="min-h-0 flex-1 overflow-y-auto px-4 py-4"
+            aria-live="polite"
+            aria-relevant="additions"
+          >
+            <MessageList messages={msgs} onTask={setToTask} />
+          </div>
+          {canPost ? (
+            <Composer
+              ctx={ctx}
+              placeholder={placeholder}
+              urgentAllowed={urgentAllowed}
+              onSend={(body, urgent) => {
+                const id = `tmp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+                setMsgs((now) => [
+                  ...now,
+                  {
+                    id,
+                    body,
+                    authorId: ctx.me,
+                    authorName: ctx.meName,
+                    authorImage: ctx.meImage,
+                    createdAt: new Date(),
+                    editedAt: null,
+                    urgent,
+                    system: false,
+                    parentId: null,
+                    reactions: [],
+                    replyCount: 0,
+                    lastReplyAt: null,
+                    task: null,
+                    mine: true,
+                  },
+                ]);
+                return id;
+              }}
+              onSent={(tmpId, sent) =>
+                setMsgs((now) => {
+                  if (!tmpId) return now;
+                  if (!sent) return now.filter((m) => m.id !== tmpId); // failed: the text goes back in the box
+                  if (now.some((m) => m.id === sent.id)) return now.filter((m) => m.id !== tmpId); // the live copy won the race
+                  return now.map((m) => (m.id === tmpId ? { ...m, id: sent.id, createdAt: new Date(sent.createdAt) } : m));
+                })
+              }
+            />
+          ) : (
+            <p className="border-t-2 border-outline px-4 py-3 text-sm text-muted">Only people who can post announcements write here. React or reply in a thread instead.</p>
+          )}
         </div>
-        {canPost ? (
-          <Composer
-            ctx={ctx}
-            placeholder={placeholder}
-            urgentAllowed={urgentAllowed}
-            onSend={(body, urgent) =>
-              addOptimistic({
-                id: `tmp-${Date.now()}`,
-                body,
-                authorId: ctx.me,
-                authorName: ctx.meName,
-                authorImage: ctx.meImage,
-                createdAt: new Date(),
-                editedAt: null,
-                urgent,
-                system: false,
-                parentId: null,
-                reactions: [],
-                replyCount: 0,
-                lastReplyAt: null,
-                task: null,
-                mine: true,
-              })
-            }
-          />
-        ) : (
-          <p className="border-t-2 border-outline px-4 py-3 text-sm text-muted">Only people who can post announcements write here. React or reply in a thread instead.</p>
-        )}
+        {thread && thread.length > 0 && <ThreadPanel thread={thread} ctx={ctx} onTask={setToTask} />}
+        <MessageToTaskDialog msg={toTask} ctx={ctx} onClose={() => setToTask(null)} />
       </div>
-      {thread && <ThreadPanel thread={thread} ctx={ctx} onTask={setToTask} />}
-      <MessageToTaskDialog msg={toTask} ctx={ctx} onClose={() => setToTask(null)} />
-    </div>
+    </ChatSync.Provider>
   );
 }
 
@@ -120,7 +225,7 @@ function MessageList({ messages, onTask, inThread }: { messages: ChatMessage[]; 
 }
 
 function Message({ m, compact, onTask, inThread }: { m: ChatMessage; compact: boolean; onTask: (m: ChatMessage) => void; inThread?: boolean }) {
-  const router = useRouter();
+  const sync = useContext(ChatSync);
   const pathname = usePathname();
   const sp = useSearchParams();
   const [editing, setEditing] = useState(false);
@@ -168,7 +273,7 @@ function Message({ m, compact, onTask, inThread }: { m: ChatMessage; compact: bo
               start(async () => {
                 await editMessage(m.id, body);
                 setEditing(false);
-                router.refresh();
+                sync();
               });
             }}
             className="flex flex-col gap-2"
@@ -202,7 +307,7 @@ function Message({ m, compact, onTask, inThread }: { m: ChatMessage; compact: bo
                 type="button"
                 title={r.names.join(", ")}
                 aria-pressed={r.mine}
-                onClick={() => start(async () => void (await toggleReaction(m.id, r.emoji), router.refresh()))}
+                onClick={() => start(async () => void (await toggleReaction(m.id, r.emoji), sync()))}
                 className={cn("rounded-full border-2 px-2 text-sm", r.mine ? "border-outline bg-marigold/50 text-on-marigold" : "border-line bg-surface hover:border-outline")}
               >
                 {r.emoji} <span className="font-mono text-xs">{r.count}</span>
@@ -221,7 +326,7 @@ function Message({ m, compact, onTask, inThread }: { m: ChatMessage; compact: bo
         <div className="absolute -top-3 right-2 hidden items-center gap-0.5 rounded-lg border-2 border-outline bg-surface p-0.5 shadow-hard-sm group-focus-within:flex group-hover:flex">
           {pickEmoji ? (
             QUICK.map((e) => (
-              <button key={e} type="button" aria-label={`React ${e}`} className="rounded px-1 text-base hover:bg-tint" onClick={() => start(async () => void (setPickEmoji(false), await toggleReaction(m.id, e), router.refresh()))}>
+              <button key={e} type="button" aria-label={`React ${e}`} className="rounded px-1 text-base hover:bg-tint" onClick={() => start(async () => void (setPickEmoji(false), await toggleReaction(m.id, e), sync()))}>
                 {e}
               </button>
             ))
@@ -246,7 +351,7 @@ function Message({ m, compact, onTask, inThread }: { m: ChatMessage; compact: bo
                 </IconBtn>
               )}
               {m.mine && (
-                <IconBtn label="Delete" onClick={() => confirm("Delete this message?") && start(async () => void (await deleteMessage(m.id), router.refresh()))}>
+                <IconBtn label="Delete" onClick={() => confirm("Delete this message?") && start(async () => void (await deleteMessage(m.id), sync()))}>
                   <Trash2 />
                 </IconBtn>
               )}
@@ -271,31 +376,50 @@ function IconBtn({ label, onClick, href, children }: { label: string; onClick?: 
   );
 }
 
-function Composer({ ctx, placeholder, urgentAllowed, parentId, onSend }: { ctx: Ctx; placeholder: string; urgentAllowed: boolean; parentId?: string; onSend?: (body: string, urgent: boolean) => void }) {
-  const router = useRouter();
+function Composer({
+  ctx,
+  placeholder,
+  urgentAllowed,
+  parentId,
+  onSend,
+  onSent,
+}: {
+  ctx: Ctx;
+  placeholder: string;
+  urgentAllowed: boolean;
+  parentId?: string;
+  /** Show the message at once; returns its temporary id. */
+  onSend?: (body: string, urgent: boolean) => string;
+  onSent?: (tmpId: string | undefined, sent: { id: string; createdAt: Date | string } | null) => void;
+}) {
+  const sync = useContext(ChatSync);
   const [body, setBody] = useState("");
   const [urgent, setUrgent] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
   const ref = useRef<HTMLTextAreaElement>(null);
   const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
 
-  function submit() {
+  // Not a transition: the box clears and is ready for the next message straight away.
+  async function submit() {
     const text = body.trim();
     if (!text) return;
     setBody("");
     setError(null);
-    start(async () => {
-      onSend?.(text, urgent);
-      const r = await sendMessage({ channelId: ctx.channelId, body: text, parentId: parentId ?? null, urgent });
-      if (!r.ok) {
-        setBody(text);
-        setError(r.error);
-      }
-      setUrgent(false);
-      router.refresh();
-      ref.current?.focus();
-    });
+    setUrgent(false);
+    ref.current?.focus();
+    const tmpId = onSend?.(text, urgent);
+    inFlight(+1);
+    const r = await sendMessage({ channelId: ctx.channelId, body: text, parentId: parentId ?? null, urgent })
+      .catch(() => ({ ok: false as const, error: "Couldn't reach the server. Check your connection and send again." }))
+      .finally(() => inFlight(-1));
+    if (!r.ok) {
+      setBody((now) => now || text);
+      setError(r.error);
+      onSent?.(tmpId, null);
+      return;
+    }
+    onSent?.(tmpId, r.data ?? null);
+    if (parentId) sync(); // thread reply: refresh the thread and its reply count
   }
 
   return (
@@ -304,7 +428,7 @@ function Composer({ ctx, placeholder, urgentAllowed, parentId, onSend }: { ctx: 
       className={cn("border-t-2 border-outline p-3", urgent && "bg-critical/5")}
       onSubmit={(e) => {
         e.preventDefault();
-        submit();
+        void submit();
       }}
     >
       <FormMessage error={error} />
@@ -316,7 +440,7 @@ function Composer({ ctx, placeholder, urgentAllowed, parentId, onSend }: { ctx: 
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault();
-              submit();
+              void submit();
             }
           }}
           rows={1}
@@ -335,11 +459,11 @@ function Composer({ ctx, placeholder, urgentAllowed, parentId, onSend }: { ctx: 
             Urgent
           </button>
         )}
-        <Button type="submit" size="icon" className="size-9" disabled={pending || !body.trim()} aria-label="Send">
+        <Button type="submit" size="icon" className="size-9" disabled={!body.trim()} aria-label="Send">
           <SendHorizontal />
         </Button>
       </div>
-      <p className="mt-1 px-1 text-[11px] text-muted">Enter to send · Shift+Enter for a new line · @name to mention · @here for everyone</p>
+      <p className="mt-1 hidden px-1 text-[11px] text-muted sm:block">Enter to send · Shift+Enter for a new line · @name to mention · @here for everyone</p>
     </form>
   );
 }
@@ -367,7 +491,7 @@ function ThreadPanel({ thread, ctx, onTask }: { thread: ChatMessage[]; ctx: Ctx;
 }
 
 function MessageToTaskDialog({ msg, ctx, onClose }: { msg: ChatMessage | null; ctx: Ctx; onClose: () => void }) {
-  const router = useRouter();
+  const sync = useContext(ChatSync);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   return (
@@ -383,7 +507,7 @@ function MessageToTaskDialog({ msg, ctx, onClose }: { msg: ChatMessage | null; c
                 const r = await messageToTask(msg.id, projectId);
                 if (!r.ok) return setError(r.error);
                 onClose();
-                router.refresh();
+                sync();
               });
             }}
           >
@@ -408,4 +532,15 @@ function MessageToTaskDialog({ msg, ctx, onClose }: { msg: ChatMessage | null; c
       </DialogContent>
     </Dialog>
   );
+}
+
+// Messages still on their way. Leaving the page then would drop them, so the browser asks first.
+let sending = 0;
+function warnIfSending(e: BeforeUnloadEvent) {
+  if (sending > 0) e.preventDefault();
+}
+function inFlight(delta: 1 | -1) {
+  sending = Math.max(0, sending + delta);
+  if (sending === 1 && delta === 1) window.addEventListener("beforeunload", warnIfSending);
+  if (sending === 0) window.removeEventListener("beforeunload", warnIfSending);
 }

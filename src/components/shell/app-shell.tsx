@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Dialog as D } from "radix-ui";
 import { EmergencyAlert } from "@/modules/incidents/components/raise-emergency";
+import { BottomNav } from "./bottom-nav";
 import { NotificationToaster } from "./notification-toaster";
 import { Sidebar, type SidebarCounts } from "./sidebar";
 import { TopBar } from "./top-bar";
@@ -44,16 +45,17 @@ export function AppShell({
           <D.Content className="fixed inset-y-0 left-0 z-50 w-72 overflow-y-auto lg:hidden">
             <D.Title className="sr-only">Navigation</D.Title>
             <D.Description className="sr-only">Main navigation</D.Description>
-            <Sidebar workspaceName={workspaceName} counts={counts} canInvite={canInvite} />
+            <Sidebar workspaceName={workspaceName} counts={counts} canInvite={canInvite} drawer />
           </D.Content>
         </D.Portal>
       </D.Root>
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar user={user} projects={projects} canRaise={canRaise} onOpenNav={() => setNavOpen(true)} />
-        <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <TopBar user={user} projects={projects} canRaise={canRaise} />
+        <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 px-4 pt-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-6 lg:px-8 lg:pb-6">
           {children}
         </main>
       </div>
+      <BottomNav chatUnread={counts.chat ?? 0} sos={Boolean(counts.openIncidents)} onMore={() => setNavOpen(true)} />
       <EmergencyAlert pending={alerts} userId={ids.userId} workspaceId={ids.workspaceId} />
       <NotificationToaster userId={ids.userId} />
     </div>

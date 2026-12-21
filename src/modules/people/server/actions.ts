@@ -1,6 +1,6 @@
 "use server";
 import { randomBytes } from "node:crypto";
-import { and, eq, inArray, notInArray } from "drizzle-orm";
+import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import sharp from "sharp";
 import { z } from "zod";
@@ -251,3 +251,52 @@ export async function reactivateMember(userId: string) {
   });
 }
 
+
+const TeamName = z.string().trim().min(1, "Give the team a name.").max(60);
+
+/** Teams group people for invites, the dashboard and on-call. Anyone who can manage people can edit them. */
+export async function createTeam(name: string) {
+  return run(async () => {
+    const me = await requirePermission("people:manage");
+    const clean = TeamName.parse(name);
+    const [dupe] = await db
+      .select({ id: s.team.id })
+      .from(s.team)
+      .where(and(eq(s.team.workspaceId, me.workspaceId), sql`lower(${s.team.name}) = lower(${clean})`));
+    if (dupe) throw new UserError("A team with that name already exists.");
+    const [row] = await db.insert(s.team).values({ workspaceId: me.workspaceId, name: clean }).returning({ id: s.team.id });
+    revalidatePath("/settings/people");
+    revalidatePath("/people");
+    return row!.id;
+  });
+}
+
+export async function deleteTeam(teamId: string) {
+  return run(async () => {
+    const me = await requirePermission("people:manage");
+    await db.delete(s.team).where(and(eq(s.team.id, z.string().parse(teamId)), eq(s.team.workspaceId, me.workspaceId)));
+    revalidatePath("/settings/people");
+    revalidatePath("/people");
+  });
+}
+
+/** Adds (on=true) or removes a workspace member from a team. */
+export async function setTeamMember(teamId: string, userId: string, on: boolean) {
+  return run(async () => {
+    const me = await requirePermission("people:manage");
+    const [t] = await db
+      .select({ id: s.team.id })
+      .from(s.team)
+      .where(and(eq(s.team.id, z.string().parse(teamId)), eq(s.team.workspaceId, me.workspaceId)));
+    if (!t) throw new UserError("That team no longer exists.");
+    const [m] = await db
+      .select({ userId: s.membership.userId })
+      .from(s.membership)
+      .where(and(eq(s.membership.workspaceId, me.workspaceId), eq(s.membership.userId, z.string().parse(userId))));
+    if (!m) throw new UserError("That person isn't in this workspace.");
+    if (on) await db.insert(s.teamMember).values({ teamId, userId }).onConflictDoNothing();
+    else await db.delete(s.teamMember).where(and(eq(s.teamMember.teamId, teamId), eq(s.teamMember.userId, userId)));
+    revalidatePath("/settings/people");
+    revalidatePath("/people");
+  });
+}

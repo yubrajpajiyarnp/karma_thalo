@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { LogoMark } from "@/components/brand/logo-mark";
 
 /** The centred brand card shared by sign-in and password-reset pages. */
 export function AuthCard({ title, lead, children, footer }: { title: string; lead: string; children: ReactNode; footer?: ReactNode }) {
@@ -6,9 +7,7 @@ export function AuthCard({ title, lead, children, footer }: { title: string; lea
     <main className="grid min-h-screen place-items-center p-4">
       <div className="w-full max-w-md">
         <p className="mb-6 flex items-center gap-2.5">
-          <span aria-hidden className="grid size-10 place-items-center rounded-xl border-2 border-outline bg-accent font-display text-xl font-bold text-on-accent shadow-hard-sm">
-            क
-          </span>
+          <LogoMark className="size-11 shrink-0 rounded-[14px] shadow-hard-sm" />
           <span className="font-display text-2xl font-bold tracking-tight">
             कर्म थलो<span className="text-accent">.</span>
           </span>

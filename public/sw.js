@@ -1,6 +1,6 @@
 // कर्म थलो service worker: web push, and a friendly offline page for navigations.
 // App data is never cached: every screen is per-person and permission-scoped (DECISIONS #31).
-const CACHE = "kt-offline-v1";
+const CACHE = "kt-offline-v2";
 const OFFLINE = ["/offline.html", "/icon-192.png"];
 
 self.addEventListener("install", (e) => {

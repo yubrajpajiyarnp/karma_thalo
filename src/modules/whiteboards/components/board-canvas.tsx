@@ -152,7 +152,7 @@ export function BoardCanvas({ board, links, me, canEdit, canShareClient, project
   const linked = new Set(links.map((l) => l.elementId));
 
   return (
-    <div className="flex h-[calc(100dvh-7.5rem)] flex-col gap-3">
+    <div className="flex h-[calc(100dvh-12rem-env(safe-area-inset-bottom))] min-h-[420px] flex-col gap-3 lg:h-[calc(100dvh-7.5rem)]">
       <header className="flex flex-wrap items-center gap-3">
         <Link href={board.projectId ? `/whiteboards?project=${board.projectId}` : "/whiteboards"} className="inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-text">
           <ArrowLeft className="size-4" /> {board.projectName ?? "Whiteboards"}

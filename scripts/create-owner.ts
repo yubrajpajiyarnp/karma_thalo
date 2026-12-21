@@ -1,15 +1,20 @@
-// Creates the first workspace and its Owner on a fresh install. Run once, e.g.:
-//   docker compose -f docker-compose.prod.yml exec app node scripts/create-owner.mjs \
-//     --workspace "Aayatra Studio" --name "Your Name" --email you@example.com
+// Creates the first workspace and its Owner on a fresh install. Run once, in the app folder
+// (on cPanel: Terminal, after entering the app's Node environment), e.g.:
+//   node scripts/create-owner.mjs --workspace "Aayatra Studio" --name "Your Name" --email you@example.com
+// Reads DATABASE_URL from the environment or from a .env file in the current folder.
 // The password comes from OWNER_PASSWORD, or a random one is generated and printed once.
 import { hashPassword } from "better-auth/crypto";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { randomBytes, randomUUID } from "node:crypto";
+import { existsSync } from "node:fs";
 import { parseArgs } from "node:util";
 import * as s from "../src/server/db/schema";
 import { seedDefaultRoles } from "../src/server/rbac/bootstrap";
+import { DEFAULT_STATUSES } from "../src/server/statuses";
+
+if (!process.env.DATABASE_URL && existsSync(".env")) process.loadEnvFile(".env");
 
 const { values } = parseArgs({ options: { workspace: { type: "string" }, name: { type: "string" }, email: { type: "string" }, timezone: { type: "string" } } });
 
@@ -29,6 +34,7 @@ async function main() {
     await db.transaction(async (tx) => {
       const [ws] = await tx.insert(s.workspace).values({ name: wsName, slug: `${slug}-${randomBytes(2).toString("hex")}`, settings: { ackEscalationMinutes: 2, currency: "USD" } }).returning();
       const roles = await seedDefaultRoles(tx as unknown as typeof db, ws!.id);
+      await tx.insert(s.status).values(DEFAULT_STATUSES.map((st) => ({ workspaceId: ws!.id, ...st })));
       const id = randomUUID();
       await tx.insert(s.user).values({ id, name, email: email.toLowerCase(), emailVerified: true, timezone: values.timezone ?? "UTC", skills: [] });
       await tx.insert(s.account).values({ id: randomUUID(), accountId: id, providerId: "credential", userId: id, password: await hashPassword(password) });

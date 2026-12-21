@@ -29,12 +29,12 @@ export function Dashboard({ data, firstName, now }: { data: Data; firstName: str
 
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="label-mono mb-2 text-muted">{longDate.format(now)}</p>
-          <h1 className="headline text-[40px] sm:text-[52px]">
+          <p className="label-mono mb-1 text-muted sm:mb-2">{longDate.format(now)}</p>
+          <h1 className="headline text-[34px] sm:text-[52px]">
             {greeting(now)}, {firstName}
             <Dot />
           </h1>
-          <p className="mt-2 max-w-2xl text-muted">
+          <p className="mt-2 hidden max-w-2xl text-muted sm:block">
             {data.seesAll
               ? "Here's the whole studio at a glance: projects, money in motion, and what's on fire."
               : "Here's your corner of the studio: your projects, tasks and team."}
@@ -43,7 +43,7 @@ export function Dashboard({ data, firstName, now }: { data: Data; firstName: str
       </div>
 
       {/* Portfolio numbers */}
-      <section aria-label="Portfolio" className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
+      <section aria-label="Portfolio" className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
         <Stat label="Total projects" value={p.total} sub={`${p.completedThisYear} completed this year`} />
         <Stat label="Running now" value={p.running} sub={`${p.onTrack} on track · ${p.atRisk} at risk`} />
         <Stat
@@ -55,9 +55,9 @@ export function Dashboard({ data, firstName, now }: { data: Data; firstName: str
         {p.valueCents != null && (
           <Stat label="Total project value" value={formatMoney(p.valueCents, p.currency, true)} sub="across running projects" accent />
         )}
-        <div className="card col-span-2 flex flex-col justify-between p-5 md:col-span-1">
+        <div className="card col-span-2 flex flex-col justify-between gap-1 p-4 sm:p-5 md:col-span-1">
           <p className="label-mono text-muted">Avg completion</p>
-          <p className="font-display text-4xl font-bold tracking-tight">{p.avgCompletion}%</p>
+          <p className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{p.avgCompletion}%</p>
           <Progress value={p.avgCompletion} label="Average completion" />
         </div>
       </section>
@@ -356,9 +356,9 @@ function Stat({
   accent?: boolean;
 }) {
   return (
-    <div className={`card flex flex-col gap-1 p-5 ${critical ? "bg-critical text-on-critical" : ""}`}>
+    <div className={`card flex flex-col gap-1 p-4 sm:p-5 ${critical ? "bg-critical text-on-critical" : ""}`}>
       <p className={`label-mono ${critical ? "opacity-90" : "text-muted"}`}>{label}</p>
-      <p className={`font-display text-4xl font-bold tracking-tight ${accent ? "text-accent" : ""}`}>{value}</p>
+      <p className={`font-display text-3xl font-bold tracking-tight sm:text-4xl ${accent ? "text-accent" : ""}`}>{value}</p>
       <p className={`text-xs ${critical ? "opacity-90" : "text-muted"}`}>{sub}</p>
     </div>
   );

@@ -1,34 +1,30 @@
 import { expect, test } from "@playwright/test";
 import postgres from "postgres";
-import { signIn } from "./helpers";
-
-// Needs Mailpit (docker compose up -d). playwright.config.ts starts the server with MAIL_TRANSPORT=mailpit.
-const MAILPIT = process.env.MAILPIT_URL ?? "http://localhost:8025";
+import { outbox, signIn } from "./helpers";
 
 test("an invite email is delivered with the details, and Resend sends the same link", async ({ page }) => {
   const email = `e2e-invite-${Date.now()}@example.com`;
   await signIn(page, "priya");
   await page.goto("/settings/people");
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Team").selectOption({ label: "Design" });
+  await page.getByLabel("Team", { exact: true }).selectOption({ label: "Design" });
   await page.getByRole("button", { name: "Send invite", exact: true }).click();
-  await expect(page.getByRole("status").filter({ hasText: "delivered to the local test inbox" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("status").filter({ hasText: "saved to the local outbox folder" })).toBeVisible({ timeout: 15_000 });
 
-  const find = async () => (await (await page.request.get(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`)).json()) as { messages_count: number; messages: { ID: string }[] };
-  await expect.poll(async () => (await find()).messages_count).toBe(1);
-  const first = await (await page.request.get(`${MAILPIT}/api/v1/message/${(await find()).messages[0]!.ID}`)).json();
-  expect(first.Subject).toBe("Priya Karki invited you to join Aayatra Studio on कर्म थलो");
-  expect(first.Text).toContain("Role: Member, Design team");
-  expect(first.Text).toMatch(/This link works until \w+, \d+ \w+ \d{4}/);
-  expect(first.HTML).toContain("Accept the invite");
-  const link = first.Text.match(/https?:\/\/\S+\/invite\/\S+/)[0];
+  await expect.poll(async () => (await outbox(email)).length).toBe(1);
+  const [first] = await outbox(email);
+  expect(first!.subject).toBe("Priya Karki invited you to join Aayatra Studio on कर्म थलो");
+  expect(first!.text).toContain("Role: Member, Design team");
+  expect(first!.text).toMatch(/This link works until \w+, \d+ \w+ \d{4}/);
+  expect(first!.html).toContain("Accept the invite");
+  const link = first!.text.match(/https?:\/\/\S+\/invite\/\S+/)![0];
 
   const row = page.getByTestId("pending-invite").filter({ hasText: email });
   await row.getByRole("button", { name: `Resend invite to ${email}` }).click();
-  await expect(row.getByRole("status")).toHaveText("Sent to test inbox");
-  await expect.poll(async () => (await find()).messages_count).toBe(2);
-  const second = await (await page.request.get(`${MAILPIT}/api/v1/message/${(await find()).messages[0]!.ID}`)).json();
-  expect(second.Text).toContain(link);
+  await expect(row.getByRole("status")).toHaveText("Saved to outbox");
+  await expect.poll(async () => (await outbox(email)).length).toBe(2);
+  const [second] = await outbox(email);
+  expect(second!.text).toContain(link);
 
   await row.getByRole("button", { name: "Revoke" }).click();
   await expect(row).toHaveCount(0);
@@ -43,19 +39,17 @@ test("the invite link onboards a new person into the right team and role", async
   await signIn(page, "priya");
   await page.goto("/settings/people");
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Team").selectOption({ label: "Design" });
+  await page.getByLabel("Team", { exact: true }).selectOption({ label: "Design" });
   await page.getByLabel("Start date").fill("2027-01-04");
   await page.getByRole("button", { name: "Send invite", exact: true }).click();
-  await expect(page.getByRole("status").filter({ hasText: "delivered to the local test inbox" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("status").filter({ hasText: "saved to the local outbox folder" })).toBeVisible({ timeout: 15_000 });
 
   // The email: start date, replies to the inviting admin.
-  const search = `${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`;
-  await expect.poll(async () => (await (await page.request.get(search)).json()).messages_count).toBe(1);
-  const id = (await (await page.request.get(search)).json()).messages[0].ID;
-  const msg = await (await page.request.get(`${MAILPIT}/api/v1/message/${id}`)).json();
-  expect(msg.Text).toContain("Start date: Monday, 4 January 2027");
-  expect(msg.ReplyTo.map((r: { Address: string }) => r.Address)).toEqual(["priya@karmathalo.test"]);
-  const link: string = msg.Text.match(/https?:\/\/\S+\/invite\/\S+/)[0];
+  await expect.poll(async () => (await outbox(email)).length).toBe(1);
+  const [msg] = await outbox(email);
+  expect(msg!.text).toContain("Start date: Monday, 4 January 2027");
+  expect(msg!.replyTo).toBe("priya@karmathalo.test");
+  const link = msg!.text.match(/https?:\/\/\S+\/invite\/\S+/)![0];
 
   // The new person, in a fresh browser with no session.
   const ctx = await browser.newContext();
@@ -82,7 +76,7 @@ test("the invite link onboards a new person into the right team and role", async
   await ctx.close();
 
   // Seen from the admin: on the Design team as a Member, starting 4 January.
-  const db = postgres(process.env.DATABASE_URL ?? "postgres://karma:karma@localhost:5433/karma_thalo", { max: 1, onnotice: () => {} });
+  const db = postgres(process.env.DATABASE_URL ?? "postgres://karma:karma@localhost:5432/karma_thalo", { max: 1, onnotice: () => {} });
   try {
     const [m] = await db`
       select u.name, u.timezone, u.phone, u.image is not null as has_photo, r.name as role, m.start_date::date::text as start,

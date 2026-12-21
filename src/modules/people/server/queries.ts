@@ -92,3 +92,24 @@ export async function getMyProfile(me: CurrentMember) {
     .limit(1);
   return row!;
 }
+
+/** Teams with their members, plus the active people who could be added. */
+export async function listTeamsWithMembers(workspaceId: string) {
+  const [teams, members, people] = await Promise.all([
+    db.select({ id: s.team.id, name: s.team.name }).from(s.team).where(eq(s.team.workspaceId, workspaceId)).orderBy(asc(s.team.name)),
+    db
+      .select({ teamId: s.teamMember.teamId, userId: s.user.id, name: s.user.name })
+      .from(s.teamMember)
+      .innerJoin(s.team, eq(s.team.id, s.teamMember.teamId))
+      .innerJoin(s.user, eq(s.user.id, s.teamMember.userId))
+      .where(eq(s.team.workspaceId, workspaceId))
+      .orderBy(asc(s.user.name)),
+    db
+      .select({ id: s.user.id, name: s.user.name })
+      .from(s.membership)
+      .innerJoin(s.user, eq(s.user.id, s.membership.userId))
+      .where(and(eq(s.membership.workspaceId, workspaceId), eq(s.membership.active, true)))
+      .orderBy(asc(s.user.name)),
+  ]);
+  return { teams: teams.map((t) => ({ ...t, members: members.filter((m) => m.teamId === t.id).map(({ userId, name }) => ({ id: userId, name })) })), people };
+}

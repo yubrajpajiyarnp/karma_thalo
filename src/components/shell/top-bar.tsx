@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LogOut, Menu, Moon, Plus, Search, Siren, Sun } from "lucide-react";
+import { LogOut, Moon, Plus, Search, Siren, Sun } from "lucide-react";
+import { LogoMark } from "@/components/brand/logo-mark";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -15,12 +16,10 @@ export function TopBar({
   user,
   projects,
   canRaise,
-  onOpenNav,
 }: {
   user: { name: string; image: string | null; roleName: string };
   projects: { id: string; name: string }[];
   canRaise: boolean;
-  onOpenNav: () => void;
 }) {
   const router = useRouter();
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -71,16 +70,18 @@ export function TopBar({
   }, [router, newTask]);
 
   return (
-    <header className="sticky top-0 z-30 flex items-center gap-3 border-b-2 border-outline bg-ground/95 px-4 py-3 backdrop-blur sm:px-6">
-      <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open navigation" onClick={onOpenNav}>
-        <Menu />
-      </Button>
+    <header className="sticky top-0 z-30 flex items-center gap-2 border-b-2 border-outline bg-ground/95 px-4 py-3 backdrop-blur sm:px-6">
+      <Link href="/" aria-label="Home" className="shrink-0 lg:hidden">
+        <LogoMark className="size-10 rounded-xl" />
+      </Link>
       <button
         onClick={() => setPaletteOpen(true)}
         className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-[var(--radius-control)] border-2 border-outline bg-surface px-3 text-left text-sm text-muted sm:max-w-md"
       >
         <Search className="size-4 shrink-0" aria-hidden />
-        <span className="flex-1 truncate">Search or jump to anything…</span>
+        <span className="flex-1 truncate">
+          Search<span className="hidden sm:inline"> or jump to anything</span>…
+        </span>
         <span className="hidden sm:inline">
           <Kbd>⌘K</Kbd>
         </span>
@@ -94,7 +95,7 @@ export function TopBar({
         <Button variant="primary" size="sm" className="hidden sm:inline-flex" onClick={() => newTask()}>
           <Plus /> Create
         </Button>
-        <Button variant="ghost" size="icon" aria-label="Toggle dark mode" onClick={toggleTheme}>
+        <Button variant="ghost" size="icon" className="hidden lg:inline-flex" aria-label="Toggle dark mode" onClick={toggleTheme}>
           <Moon className="dark:hidden" />
           <Sun className="hidden dark:block" />
         </Button>
@@ -111,6 +112,7 @@ export function TopBar({
         <Button
           variant="ghost"
           size="icon"
+          className="hidden lg:inline-flex"
           aria-label="Sign out"
           onClick={async () => {
             await authClient.signOut();

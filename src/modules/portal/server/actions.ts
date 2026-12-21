@@ -5,6 +5,7 @@ import { z } from "zod";
 import { rateLimit, run, UserError } from "@/server/action";
 import { logActivity, notify } from "@/server/activity";
 import { db, schema as s } from "@/server/db";
+import { ensureStatuses } from "@/server/statuses";
 import { assertCan } from "@/server/rbac/can";
 import { getCurrentMember, type CurrentMember } from "@/server/session";
 
@@ -60,6 +61,7 @@ export async function createClientRequest(input: z.input<typeof Req>) {
     rateLimit(`request:${me.userId}`, 10, 60 * 60_000);
     const r = Req.parse(input);
     const p = await clientProject(me, r.projectId);
+    await ensureStatuses(db, me.workspaceId);
     const [first] = await db.select({ id: s.status.id }).from(s.status).where(and(eq(s.status.workspaceId, me.workspaceId), eq(s.status.isDone, false))).orderBy(asc(s.status.order)).limit(1);
     const label = r.kind === "bug" ? "Bug report" : r.kind === "idea" ? "Idea" : "Change request";
     await db.transaction(async (tx) => {

@@ -1,6 +1,7 @@
 import "server-only";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db, schema as s } from "@/server/db";
+import { ensureStatuses } from "@/server/statuses";
 import { assertCan, can, ForbiddenError } from "@/server/rbac/can";
 import type { Permission } from "@/server/rbac/permissions";
 import type { CurrentMember } from "@/server/session";
@@ -35,6 +36,7 @@ export async function loadTask(me: CurrentMember, taskId: string, action: Permis
 }
 
 export async function getStatuses(workspaceId: string) {
+  await ensureStatuses(db, workspaceId);
   return db.select().from(s.status).where(eq(s.status.workspaceId, workspaceId)).orderBy(asc(s.status.order));
 }
 

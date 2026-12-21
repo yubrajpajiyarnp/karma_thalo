@@ -1,7 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, Plus, Trash2 } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { FormMessage, Input, Select } from "@/components/ui/primitives";
@@ -17,6 +17,8 @@ export function StagesEditor({ projectId, stages, people, canEdit }: { projectId
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState("");
+  // On phones each step is a one-line summary; tapping it opens the fields. Desktop always shows them.
+  const [open, setOpen] = useState<string | null>(null);
   const current = stages.findIndex((s) => s.status !== "done");
 
   const act = (fn: () => Promise<{ ok: boolean; error?: string }>) =>
@@ -31,11 +33,20 @@ export function StagesEditor({ projectId, stages, people, canEdit }: { projectId
       <FormMessage error={error} />
       <ol className="flex flex-col gap-2.5">
         {stages.map((st, i) => (
-          <li key={st.id} className={`grid items-center gap-3 rounded-2xl border-2 border-outline p-3 sm:grid-cols-[auto_1fr_auto] ${i === current ? "bg-tint" : "bg-surface"}`}>
-            <span className={`grid size-9 place-items-center rounded-full border-2 border-outline font-mono text-sm font-bold ${st.status === "done" ? "bg-success text-white" : st.status === "blocked" ? "bg-critical text-white" : i === current ? "bg-marigold" : ""}`}>
-              {i + 1}
-            </span>
-            <div className="grid gap-2 sm:grid-cols-[1.4fr_1fr_1fr_1fr]">
+          <li key={st.id} className={`rounded-2xl border-2 border-outline p-3 sm:grid sm:grid-cols-[auto_1fr_auto] sm:items-center sm:gap-3 ${i === current ? "bg-tint" : "bg-surface"}`}>
+            <span className={`hidden size-9 place-items-center rounded-full border-2 border-outline font-mono text-sm font-bold sm:grid ${dotTone(st.status, i === current)}`}>{i + 1}</span>
+            <button type="button" className="flex w-full items-center gap-3 text-left sm:hidden" aria-expanded={open === st.id} onClick={() => setOpen(open === st.id ? null : st.id)}>
+              <span className={`grid size-8 shrink-0 place-items-center rounded-full border-2 border-outline font-mono text-xs font-bold ${dotTone(st.status, i === current)}`}>{i + 1}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold">{st.name}</span>
+                <span className="block truncate text-xs text-muted">
+                  {STATUS[st.status]} · {st.ownerName ?? "No owner"}
+                  {st.note ? ` · ${st.note}` : ""}
+                </span>
+              </span>
+              <ChevronDown className={`size-4 shrink-0 transition-transform ${open === st.id ? "rotate-180" : ""}`} />
+            </button>
+            <div className={`${open === st.id ? "mt-3 grid" : "hidden"} gap-2 sm:mt-0 sm:grid sm:grid-cols-[1.4fr_1fr_1fr_1fr]`}>
               <Input defaultValue={st.name} disabled={!canEdit} aria-label="Step name" className="h-9 font-semibold" onBlur={(e) => e.target.value !== st.name && act(() => updateStage(st.id, { name: e.target.value }))} />
               <div className="flex items-center gap-2">
                 {st.ownerName && <Avatar name={st.ownerName} src={st.ownerImage} size="xs" />}
@@ -59,14 +70,14 @@ export function StagesEditor({ projectId, stages, people, canEdit }: { projectId
               <Input defaultValue={st.note ?? ""} disabled={!canEdit} placeholder="Short note, e.g. waiting on client" aria-label="Step note" className="h-9 text-xs sm:col-span-4" onBlur={(e) => e.target.value !== (st.note ?? "") && act(() => updateStage(st.id, { note: e.target.value || null }))} />
             </div>
             {canEdit && (
-              <div className="flex gap-1">
+              <div className={`${open === st.id ? "mt-2 flex" : "hidden"} gap-1 sm:mt-0 sm:flex`}>
                 <Button size="icon" variant="ghost" aria-label="Move up" disabled={i === 0} onClick={() => act(() => moveStage(st.id, -1))}>
                   <ArrowUp />
                 </Button>
                 <Button size="icon" variant="ghost" aria-label="Move down" disabled={i === stages.length - 1} onClick={() => act(() => moveStage(st.id, 1))}>
                   <ArrowDown />
                 </Button>
-                <Button size="icon" variant="ghost" aria-label="Delete step" onClick={() => act(() => deleteStage(st.id))}>
+                <Button size="icon" variant="ghost" aria-label="Delete step" onClick={() => confirm(`Delete the step “${st.name}”?`) && act(() => deleteStage(st.id))}>
                   <Trash2 />
                 </Button>
               </div>
@@ -92,4 +103,8 @@ export function StagesEditor({ projectId, stages, people, canEdit }: { projectId
       )}
     </div>
   );
+}
+
+function dotTone(status: Stage["status"], isCurrent: boolean) {
+  return status === "done" ? "bg-success text-white" : status === "blocked" ? "bg-critical text-white" : isCurrent ? "bg-marigold" : "";
 }

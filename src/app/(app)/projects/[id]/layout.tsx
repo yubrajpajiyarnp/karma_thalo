@@ -21,35 +21,35 @@ export default async function ProjectLayout({ children, params }: LayoutProps<"/
   const idx = current ? d.stages.indexOf(current) : -1;
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="flex flex-col gap-3 sm:gap-5">
+      <div className="flex flex-wrap items-end justify-between gap-2 sm:gap-4">
         <div>
-          <p className="label-mono mb-2 text-muted">
+          <p className="label-mono mb-1 text-muted sm:mb-2">
             <Link href="/projects" className="hover:underline">
               Projects
             </Link>{" "}
             · {d.client?.name ?? "Internal"}
           </p>
-          <h1 className="headline text-[40px] sm:text-[48px]">
+          <h1 className="headline text-[30px] sm:text-[48px]">
             {p.name}
             <Dot />
           </h1>
         </div>
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Chip tone={st.tone}>{st.label}</Chip>
-          {p.valueCents != null && <span className="font-display text-2xl font-bold text-accent">{formatMoney(p.valueCents, p.currency)}</span>}
-          <div className="flex w-40 items-center gap-2">
+          {p.valueCents != null && <span className="font-display text-xl font-bold text-accent sm:text-2xl">{formatMoney(p.valueCents, p.currency)}</span>}
+          <div className="flex w-32 items-center gap-2 sm:w-40">
             <Progress value={summary?.completion ?? 0} /> <span className="font-mono text-xs font-semibold">{summary?.completion ?? 0}%</span>
           </div>
           {p.dueDate && <span className="font-mono text-xs font-semibold">DUE {fmt.day.format(p.dueDate).toUpperCase()}</span>}
         </div>
       </div>
       {current && (
-        <div className={`flex flex-wrap items-center gap-3 rounded-2xl border-2 border-outline px-4 py-3 ${current.status === "blocked" ? "bg-critical text-on-critical" : "bg-tint"}`}>
+        <div className={`flex flex-wrap items-center gap-3 rounded-2xl border-2 border-outline px-3 py-2 sm:px-4 sm:py-3 ${current.status === "blocked" ? "bg-critical text-on-critical" : "bg-tint"}`}>
           <span className="label-mono">
             Current step {idx + 1}/{d.stages.length}
           </span>
-          <span className="font-display text-lg font-bold">{current.name}</span>
+          <span className="font-display font-bold sm:text-lg">{current.name}</span>
           {current.ownerName && (
             <span className="flex items-center gap-2 text-sm">
               <Avatar name={current.ownerName} src={current.ownerImage} size="xs" /> {current.ownerName}

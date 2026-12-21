@@ -47,7 +47,7 @@ export default async function ChannelPage({ params, searchParams }: PageProps<"/
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex items-center gap-3 border-b-2 border-outline px-4 py-2.5">
+      <header className="hidden items-center gap-3 border-b-2 border-outline px-4 py-2.5 md:flex">
         {other ? <Avatar name={other.name} src={other.image} presence={other.presence ?? undefined} size="sm" /> : <Icon className="size-5 shrink-0" aria-hidden />}
         <div className="min-w-0 flex-1">
           <h1 className="truncate font-display text-lg font-bold">{title}</h1>

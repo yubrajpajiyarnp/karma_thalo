@@ -18,6 +18,7 @@ export function formatMoney(cents: number, currency = "USD", compact = false) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency,
+    minimumFractionDigits: 0,
     maximumFractionDigits: compact ? 1 : 0,
     notation: compact ? "compact" : "standard",
   }).format(cents / 100);

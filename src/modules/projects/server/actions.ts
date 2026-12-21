@@ -5,6 +5,7 @@ import { z } from "zod";
 import { run, UserError } from "@/server/action";
 import { logActivity, notify } from "@/server/activity";
 import { db, schema as s } from "@/server/db";
+import { ensureStatuses } from "@/server/statuses";
 import { emit } from "@/server/events";
 import { resolveMentions } from "@/server/mentions";
 import { publish } from "@/server/realtime";
@@ -52,6 +53,7 @@ export async function createProject(input: z.input<typeof ProjectInput>) {
   return run(async () => {
     const me = await requirePermission("project:create");
     const p = ProjectInput.parse(input);
+    await ensureStatuses(db, me.workspaceId);
     const statuses = await db.select().from(s.status).where(eq(s.status.workspaceId, me.workspaceId)).orderBy(asc(s.status.order));
     const tpl = PROJECT_TEMPLATES[p.template];
     const projectId = await db.transaction(async (tx) => {
@@ -256,6 +258,7 @@ export async function createTask(input: z.input<typeof TaskCreate>) {
     } else assertCan(me, "task:create");
     let statusId = t.statusId;
     if (!statusId) {
+      await ensureStatuses(db, me.workspaceId);
       const [first] = await db.select().from(s.status).where(and(eq(s.status.workspaceId, me.workspaceId), eq(s.status.isDone, false))).orderBy(asc(s.status.order)).limit(2);
       statusId = first!.id;
     } else {
@@ -369,6 +372,7 @@ export async function updateTask(taskId: string, patch: z.input<typeof TaskPatch
 async function spawnRecurrence(t: typeof s.task.$inferSelect) {
   const days = t.recurrence === "daily" ? 1 : t.recurrence === "weekly" ? 7 : 30;
   const due = new Date((t.dueAt ?? new Date()).getTime() + days * 86_400_000);
+  await ensureStatuses(db, t.workspaceId);
   const [todo] = await db.select().from(s.status).where(and(eq(s.status.workspaceId, t.workspaceId), eq(s.status.isDone, false))).orderBy(asc(s.status.order)).limit(2);
   await db.insert(s.task).values({
     workspaceId: t.workspaceId,

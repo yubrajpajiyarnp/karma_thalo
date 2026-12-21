@@ -1,9 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#d9480f"/>
-  <g transform="translate(8 8)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M7.199999999999999 10.56 H40.8" stroke="#ffffff" stroke-width="5.28"/>
-    <path d="M24 10.56 V40.32" stroke="#ffffff" stroke-width="5.28"/>
-    <path d="M24 24.96 C 10.56 17.28, 6.72 36.48, 17.28 35.52" stroke="#ffffff" stroke-width="4.8"/>
-    <circle cx="35.52" cy="28.799999999999997" r="5.76" fill="#ffc233" stroke="none"/>
+  <rect width="64" height="64" rx="15.36" fill="#1b1f4b"/>
+  <defs><clipPath id="r"><path d="M0 100 V74 L50 14 L100 74 V100 Z"/></clipPath></defs>
+  <g transform="translate(0 0) scale(0.64)">
+    <circle cx="75" cy="26" r="10" fill="#d9480f"/>
+    <g clip-path="url(#r)">
+      <rect x="15" y="14" width="20" height="68" rx="4" fill="#ffffff"/>
+      <rect x="40" y="10" width="20" height="72" rx="4" fill="#ffc233"/>
+      <rect x="65" y="14" width="20" height="68" rx="4" fill="#ffffff"/>
+      <path d="M40 10 H60 V31 L55 27 L50 32 L45 27 L40 31 Z" fill="#ffffff"/>
+    </g>
   </g>
 </svg>

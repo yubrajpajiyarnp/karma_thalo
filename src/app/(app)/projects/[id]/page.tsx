@@ -15,7 +15,7 @@ export default async function ProjectOverview({ params, searchParams }: PageProp
   const [d, { people, clients }] = await Promise.all([getProjectDetail(me, id), listClientsAndPeople(me.workspaceId)]);
   const res = { workspaceId: me.workspaceId, projectId: id };
   return (
-    <div className="grid gap-6 xl:grid-cols-[3fr_2fr]">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[3fr_2fr]">
       <Card>
         <CardTitle>Stages</CardTitle>
         <p className="mb-4 text-sm text-muted">Each step has an owner. The current step and its owner show on the dashboard and in the client portal.</p>

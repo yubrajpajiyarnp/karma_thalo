@@ -38,14 +38,15 @@ export function FilterBar({
   return (
     <div className="flex flex-wrap items-center gap-2">
       <form
+        className="w-full sm:w-auto"
         onSubmit={(e) => {
           e.preventDefault();
           set("q", q);
         }}
       >
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter tasks…" aria-label="Filter tasks" className="h-9 w-48" />
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter tasks…" aria-label="Filter tasks" className="h-9 w-full sm:w-48" />
       </form>
-      <Select aria-label="Assignee" className="h-9 w-auto text-sm" value={sp.get("assignee") ?? ""} onChange={(e) => set("assignee", e.target.value)}>
+      <Select aria-label="Assignee" className="h-9 w-auto min-w-0 flex-1 text-sm sm:flex-none" value={sp.get("assignee") ?? ""} onChange={(e) => set("assignee", e.target.value)}>
         <option value="">Anyone</option>
         <option value="me">Me</option>
         {people.map((p) => (
@@ -54,14 +55,14 @@ export function FilterBar({
           </option>
         ))}
       </Select>
-      <Select aria-label="Priority" className="h-9 w-auto text-sm" value={sp.get("priority") ?? ""} onChange={(e) => set("priority", e.target.value)}>
+      <Select aria-label="Priority" className="h-9 w-auto min-w-0 flex-1 text-sm sm:flex-none" value={sp.get("priority") ?? ""} onChange={(e) => set("priority", e.target.value)}>
         <option value="">Any priority</option>
         <option value="high">High</option>
         <option value="medium">Medium</option>
         <option value="low">Low</option>
       </Select>
       {labels.length > 0 && (
-        <Select aria-label="Label" className="h-9 w-auto text-sm" value={sp.get("label") ?? ""} onChange={(e) => set("label", e.target.value)}>
+        <Select aria-label="Label" className="h-9 w-auto min-w-0 flex-1 text-sm sm:flex-none" value={sp.get("label") ?? ""} onChange={(e) => set("label", e.target.value)}>
           <option value="">Any label</option>
           {labels.map((l) => (
             <option key={l.id} value={l.id}>
