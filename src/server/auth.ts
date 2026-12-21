@@ -58,12 +58,21 @@ export const auth = betterAuth({
   },
   socialProviders: google,
   rateLimit: {
-    enabled: true,
+    // AUTH_RATE_LIMIT=off is for the e2e tests in CI only: they sign in dozens of times from one address
+    // against a production build.
+    enabled: process.env.AUTH_RATE_LIMIT !== "off",
     window: 60,
     max: 30,
-    // Production keeps Better Auth's strict default for sign-in (3 per 10 s). Locally the e2e suite signs in
-    // as several people back to back, so development allows a little more.
+    // Production keeps Better Auth's strict default for sign-in (3 per 10 s per visitor). Locally the e2e
+    // suite signs in as several people back to back, so development allows a little more.
     customRules: process.env.NODE_ENV === "production" ? {} : { "/sign-in/email": { window: 60, max: 200 } },
+  },
+  advanced: {
+    // Limits are per visitor, so the visitor's address must be found. Behind Cloudflare and LiteSpeed,
+    // x-forwarded-for holds two addresses, which Better Auth won't guess between; it then put every
+    // visitor in ONE shared bucket, and three sign-ins in 10 s locked the whole studio out.
+    // Cloudflare's cf-connecting-ip (and nginx's x-real-ip) hold just the visitor.
+    ipAddress: { ipAddressHeaders: ["cf-connecting-ip", "x-real-ip", "x-forwarded-for"] },
   },
   plugins: [
     magicLink({
