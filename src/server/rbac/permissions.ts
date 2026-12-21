@@ -52,7 +52,7 @@ export const PERMISSIONS = [
 
 export type Permission = (typeof PERMISSIONS)[number];
 
-export const SYSTEM_ROLES = ["owner", "admin", "pm", "sales", "member", "qa", "client", "viewer"] as const;
+export const SYSTEM_ROLES = ["owner", "admin", "pm", "sales", "developer", "member", "qa", "client", "viewer"] as const;
 export type SystemRoleKey = (typeof SYSTEM_ROLES)[number];
 
 const MEMBER: Permission[] = [
@@ -110,6 +110,8 @@ export const DEFAULT_ROLES: Record<SystemRoleKey, { name: string; permissions: P
       "report:view",
     ],
   },
+  // Builds and fixes: everything a member does, plus moving bugs along (status, fix notes).
+  developer: { name: "Developer", permissions: [...MEMBER, "bug:edit"] },
   member: { name: "Member", permissions: MEMBER },
   qa: {
     name: "QA / Tester",

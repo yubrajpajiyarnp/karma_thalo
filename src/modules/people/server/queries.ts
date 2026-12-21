@@ -1,6 +1,7 @@
 import "server-only";
 import { and, asc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import { db, schema as s } from "@/server/db";
+import { ensureSystemRoles } from "@/server/rbac/bootstrap";
 import { can } from "@/server/rbac/can";
 import type { CurrentMember } from "@/server/session";
 
@@ -56,6 +57,7 @@ export async function listPeople(me: CurrentMember, opts: { includeInactive?: bo
 }
 
 export async function listRolesAndTeams(workspaceId: string) {
+  await ensureSystemRoles(db, workspaceId);
   const [roles, teams] = await Promise.all([
     db.select({ id: s.role.id, key: s.role.key, name: s.role.name }).from(s.role).where(eq(s.role.workspaceId, workspaceId)).orderBy(asc(s.role.name)),
     db.select({ id: s.team.id, name: s.team.name }).from(s.team).where(eq(s.team.workspaceId, workspaceId)).orderBy(asc(s.team.name)),

@@ -28,12 +28,13 @@ const MATRIX: Record<string, SystemRoleKey[]> = {
   "lead:view_phone": ["owner", "admin", "sales"],
   "bug:change_severity": ["owner", "admin", "qa"],
   "test:manage": ["owner", "admin", "qa"],
-  "incident:raise": ["owner", "admin", "pm", "sales", "member", "qa"],
+  "incident:raise": ["owner", "admin", "pm", "sales", "developer", "member", "qa"],
   "incident:settings": ["owner", "admin"],
-  "task:create": ["owner", "admin", "pm", "sales", "member", "qa"],
-  "task:view": ["owner", "admin", "pm", "sales", "member", "qa", "viewer"],
+  "task:create": ["owner", "admin", "pm", "sales", "developer", "member", "qa"],
+  "task:view": ["owner", "admin", "pm", "sales", "developer", "member", "qa", "viewer"],
+  "bug:edit": ["owner", "admin", "pm", "developer", "qa"],
   "approval:respond": ["owner", "admin", "client"],
-  "comment:view_internal": ["owner", "admin", "pm", "sales", "member", "qa"],
+  "comment:view_internal": ["owner", "admin", "pm", "sales", "developer", "member", "qa"],
 };
 
 describe("default permission matrix", () => {
