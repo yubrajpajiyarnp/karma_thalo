@@ -43,9 +43,18 @@ next-env.d.ts
 
 !.env.example
 
-# bundled runtime scripts (built in the Docker image)
+# bundled runtime scripts (shipped in the cPanel package)
 /dist-scripts
 
 # e2e output
 /test-results
 /playwright-report
+
+# uploaded files (disk storage driver)
+/storage/
+/.mail-outbox/
+/.mail-outbox-e2e/
+/.next-prod/
+/dist-cpanel/
+/dist-cpanel.zip
+/.next-cpanel/

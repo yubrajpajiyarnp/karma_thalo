@@ -2,14 +2,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { maskEmail, parseMailbox, resolveTransport, sendMail, smtpHint, verifyTransport } from "./mailer";
 
 describe("resolveTransport", () => {
-  it("uses Mailpit in development by default", () => {
-    expect(resolveTransport({ NODE_ENV: "development" })).toMatchObject({ kind: "mailpit", target: "localhost:1025", problem: null });
+  it("saves to the outbox folder in development when nothing is configured", () => {
+    expect(resolveTransport({ NODE_ENV: "development" })).toMatchObject({ kind: "outbox", target: ".mail-outbox/ (local files)", problem: null });
   });
   it("uses SMTP whenever a real SMTP_HOST is set, in development too", () => {
     const gmail = { NODE_ENV: "development", SMTP_HOST: "smtp.gmail.com", SMTP_PORT: "465", SMTP_SECURE: "true", SMTP_USER: "studio@gmail.com", SMTP_PASS: "app-pass" };
     expect(resolveTransport(gmail)).toMatchObject({ kind: "smtp", target: "smtp.gmail.com:465 (TLS)", problem: null });
     // The local catcher in SMTP_HOST is not a real server.
-    expect(resolveTransport({ NODE_ENV: "development", SMTP_HOST: "localhost", SMTP_PORT: "1025" }).kind).toBe("mailpit");
+    expect(resolveTransport({ NODE_ENV: "development", SMTP_HOST: "localhost", SMTP_PORT: "1025" }).kind).toBe("outbox");
   });
   it("picks TLS by port when SMTP_SECURE is unset", () => {
     expect(resolveTransport({ SMTP_HOST: "smtp.gmail.com", SMTP_PORT: "587", SMTP_USER: "a@gmail.com", SMTP_PASS: "x" }).target).toBe("smtp.gmail.com:587 (STARTTLS)");
@@ -35,8 +35,8 @@ describe("resolveTransport", () => {
   it("explains configs that can't work", () => {
     expect(resolveTransport({ MAIL_TRANSPORT: "resend" }).problem).toMatch(/RESEND_API_KEY is empty/);
     expect(resolveTransport({ MAIL_TRANSPORT: "smtp" }).problem).toMatch(/set SMTP_HOST/);
-    expect(resolveTransport({ MAIL_TRANSPORT: "smtp", SMTP_HOST: "localhost", SMTP_PORT: "1025" }).problem).toMatch(/Mailpit/);
-    expect(resolveTransport({ NODE_ENV: "production", MAIL_TRANSPORT: "mailpit" }).problem).toMatch(/test inbox/);
+    expect(resolveTransport({ MAIL_TRANSPORT: "smtp", SMTP_HOST: "localhost", SMTP_PORT: "1025" }).problem).toMatch(/old local test inbox/);
+    expect(resolveTransport({ NODE_ENV: "production", MAIL_TRANSPORT: "outbox" }).problem).toMatch(/saved to files/);
     expect(resolveTransport({ MAIL_TRANSPORT: "sendgrid" }).problem).toMatch(/isn't one of/);
   });
 });
@@ -54,6 +54,22 @@ describe("smtpHint", () => {
   it("explains a Gmail login failure in terms of the App Password", () => {
     expect(smtpHint("EAUTH", 535, "smtp.gmail.com")).toMatch(/App Password/);
     expect(smtpHint("ETIMEDOUT", undefined, "smtp.gmail.com")).toMatch(/SMTP_PORT/);
+  });
+});
+
+describe("outbox", () => {
+  it("writes the email as a JSON file", async () => {
+    const { mkdtemp, readdir, readFile, rm } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const path = await import("node:path");
+    const dir = await mkdtemp(path.join(tmpdir(), "kt-outbox-"));
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    const r = await sendMail({ to: "a@example.com", subject: "Hi", text: "Hello", replyTo: "b@example.com" }, { MAIL_TRANSPORT: "outbox", MAIL_OUTBOX_DIR: dir });
+    expect(r).toMatchObject({ ok: true, transport: "outbox" });
+    const [file] = await readdir(dir);
+    expect(JSON.parse(await readFile(path.join(dir, file!), "utf8"))).toMatchObject({ to: "a@example.com", subject: "Hi", replyTo: "b@example.com" });
+    await rm(dir, { recursive: true });
+    vi.restoreAllMocks();
   });
 });
 

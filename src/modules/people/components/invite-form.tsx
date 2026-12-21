@@ -7,7 +7,7 @@ import { InviteResult, type InviteOutcome } from "./invite-result";
 
 type Opt = { id: string; name: string; key?: string };
 
-export function InviteForm({ roles, teams, catcherUrl }: { roles: Opt[]; teams: Opt[]; catcherUrl: string | null }) {
+export function InviteForm({ roles, teams }: { roles: Opt[]; teams: Opt[] }) {
   const [mode, setMode] = useState<"single" | "csv">("single");
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -110,7 +110,7 @@ export function InviteForm({ roles, teams, catcherUrl }: { roles: Opt[]; teams: 
       )}
 
       <FormMessage error={error} />
-      {outcome && <InviteResult results={outcome.results} transport={outcome.transport} catcherUrl={catcherUrl} />}
+      {outcome && <InviteResult results={outcome.results} transport={outcome.transport} />}
     </div>
   );
 }

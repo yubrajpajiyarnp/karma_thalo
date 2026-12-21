@@ -7,18 +7,19 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:17-alpine
-        env: { POSTGRES_USER: karma, POSTGRES_PASSWORD: karma, POSTGRES_DB: karma_thalo }
-        ports: ["5433:5432"]
-        options: --health-cmd "pg_isready -U karma" --health-interval 3s --health-retries 20
     env:
-      DATABASE_URL: postgres://karma:karma@localhost:5433/karma_thalo
+      DATABASE_URL: postgres://karma:karma@localhost:5432/karma_thalo
       BETTER_AUTH_SECRET: ci-only-secret-not-used-anywhere-else-123456
       BETTER_AUTH_URL: http://localhost:3000
+      # Emails are saved as files the e2e tests read; nothing is sent.
+      MAIL_TRANSPORT: outbox
+      MAIL_OUTBOX_DIR: .mail-outbox-e2e
+      CRON_SECRET: ci-cron-secret-0123456789
     steps:
       - uses: actions/checkout@v4
+      # PostgreSQL 17 installed on the runner itself (no container).
+      - uses: ikalnytskyi/action-setup-postgres@v9
+        with: { username: karma, password: karma, database: karma_thalo, port: 5432, postgres-version: "17" }
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }

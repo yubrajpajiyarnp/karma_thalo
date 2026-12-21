@@ -19,8 +19,6 @@ export default async function NotificationSettingsPage() {
   ]);
   const now = new Date();
   const mail = emailTransport();
-  // The test inbox link is only useful on the machine running Mailpit.
-  const catcherUrl = mail.kind === "catcher" && process.env.NODE_ENV !== "production" ? (process.env.MAILPIT_URL ?? "http://localhost:8025") : null;
   const dndLabel =
     pref?.dndUntil && pref.dndUntil > now
       ? new Intl.DateTimeFormat("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: u?.tz || "UTC" }).format(pref.dndUntil)
@@ -29,7 +27,7 @@ export default async function NotificationSettingsPage() {
     <div className="flex flex-col gap-6">
       <PageTitle eyebrow="Settings">Notifications</PageTitle>
       <NotificationPrefs initial={pref?.prefs ?? {}} digest={pref?.digest ?? "daily"} dndLabel={dndLabel} vapidKey={vapidPublicKey} hasPush={subs.length > 0} />
-      <EmailDelivery kind={mail.kind} host={mail.host} from={mail.from} problem={mail.problem} catcherUrl={catcherUrl} />
+      <EmailDelivery kind={mail.kind} host={mail.host} from={mail.from} problem={mail.problem} />
     </div>
   );
 }

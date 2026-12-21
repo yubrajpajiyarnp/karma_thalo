@@ -13,8 +13,7 @@ export function inviteUrl(token: string) {
 }
 
 /** Explain provider errors in words an admin can act on; the raw message stays in the server log. */
-function friendly(error: string, status?: number, code?: string, transport?: string | null) {
-  if (transport === "mailpit" && /ECONNECTION|ESOCKET|ETIMEDOUT/.test(code ?? "")) return "The local test inbox (Mailpit) isn't running. Start it with: docker compose up -d mailpit";
+function friendly(error: string, status?: number, code?: string) {
   if (code === "CONFIG") return `Email isn't set up: ${error}`;
   if (status === 403 && /testing emails|verify a domain|domain is not verified/i.test(error)) return `The email provider is in test mode or the sender domain isn't verified: ${error}`;
   if (code === "EAUTH" || status === 535 || status === 534) return "The email server rejected the login. For Gmail, SMTP_PASS must be an App Password, not the account password.";
@@ -72,5 +71,5 @@ export async function sendInviteEmail(workspaceId: string, inviteId: string, act
     action,
     after: r.ok ? { roleId: row.roleId, emailed: true, transport: r.transport } : { roleId: row.roleId, emailed: false, transport: r.transport, status: r.status ?? null, code: r.code ?? null },
   });
-  return r.ok ? { email: row.email, url, emailed: true, transport: r.transport } : { email: row.email, url, emailed: false, error: friendly(r.error, r.status, r.code, r.transport) };
+  return r.ok ? { email: row.email, url, emailed: true, transport: r.transport } : { email: row.email, url, emailed: false, error: friendly(r.error, r.status, r.code) };
 }

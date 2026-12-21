@@ -5,12 +5,12 @@ export type { EmailMessage, SendResult };
 export { sendMail };
 
 /**
- * Where email goes, for the settings card. "catcher" = the local Mailpit inbox (nothing reaches
+ * Where email goes, for the settings card. "catcher" = the local outbox folder (nothing reaches
  * real people); "smtp" / "resend" = real delivery. Never includes credentials.
  */
 export function emailTransport(): { kind: "resend" | "smtp" | "catcher"; host: string | null; from: string; problem: string | null } {
   const t = resolveTransport();
-  return { kind: t.kind === "mailpit" ? "catcher" : t.kind, host: t.target, from: t.from, problem: t.problem };
+  return { kind: t.kind === "outbox" ? "catcher" : t.kind, host: t.target, from: t.from, problem: t.problem };
 }
 
 /**

@@ -20,7 +20,7 @@ export function ResendInviteButton({ id, email }: { id: string; email: string })
             const r = await resendInvite(id);
             if (!r.ok) return setState({ error: r.error });
             const out = r.data!.result;
-            if (out.emailed) setState({ ok: r.data!.transport === "catcher" ? "Sent to test inbox" : "Sent" });
+            if (out.emailed) setState({ ok: r.data!.transport === "catcher" ? "Saved to outbox" : "Sent" });
             else setState({ error: out.error, url: out.url });
           })
         }

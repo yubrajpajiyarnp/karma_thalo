@@ -3,3 +3,7 @@ docs/reference-screens
 pnpm-lock.yaml
 .next
 dist-scripts
+.next-*
+dist-cpanel
+storage
+.mail-outbox*

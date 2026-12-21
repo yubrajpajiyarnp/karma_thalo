@@ -1,102 +1,159 @@
 # Deploying कर्म थलो
 
-Two supported paths. **A VPS with Docker is the recommended one**: the app keeps a few things running in the background (reminders, digests, emergency escalation, calendar-driven presence) and holds live connections for chat and boards, which suits a long-running server.
+No Docker. The app is one Node.js process plus a PostgreSQL 17 database; uploaded files are kept
+on disk. **cPanel** (Setup Node.js App + PostgreSQL Databases) is the main path; any Linux
+server with Node and PostgreSQL works the same way.
 
-| | VPS + Docker (recommended) | Vercel + Neon / Supabase |
-|---|---|---|
-| Background jobs (reminders, digests, escalation, presence) | Run in the app process | Need an external cron hitting the app; not built in |
-| Live updates (chat, boards, toasts) | Server-Sent Events, no extra service | Works, but each connection is a long serverless invocation; check your plan's limits |
-| File storage | Any S3 (bundled RustFS, R2, S3, B2…) | Any hosted S3 (R2 is simplest) |
-| Cost at studio size | One small server (2 vCPU / 2–4 GB) | Free tiers often enough to try |
+**Pick a host with servers close to your team.** Every click and every chat message makes a round
+trip to the server. For a team in Nepal, a server in Singapore or Mumbai answers in 50–80 ms; one
+in the US or Europe takes 250–350 ms per trip, and that's what makes an app feel slow.
 
 ---
 
-## 1. VPS with Docker
+## 1. cPanel
 
-You need a Linux server with Docker and a domain pointing at it.
+You need a cPanel account with **Setup Node.js App** (Node 20.9 or newer, 22 preferred) and
+**PostgreSQL Databases**, about 1 GB of memory for the app, and a domain or subdomain.
+
+### Build the package (on your computer)
 
 ```bash
-git clone <your repo> karma-thalo && cd karma-thalo
-cp .env.example .env.production
+pnpm i
+pnpm build:cpanel        # → dist-cpanel.zip (about 20 MB, everything included; no npm install on the server)
 ```
 
-Edit `.env.production`:
+### Create the database
+
+cPanel → **PostgreSQL Databases**:
+
+1. Create a database, e.g. `karma` (cPanel adds your account prefix: `cpuser_karma`).
+2. Create a user, e.g. `karmaapp` (→ `cpuser_karmaapp`) with a long password.
+3. Add the user to the database with **All privileges**.
+
+Your connection string is
+`postgres://cpuser_karmaapp:PASSWORD@localhost:5432/cpuser_karma`.
+If the password has symbols like `@ : / # ?`, write them URL-encoded (`@` → `%40`), or use a
+letters-and-digits password.
+
+### Create the Node.js app
+
+cPanel → **Setup Node.js App** → **Create Application**:
+
+| Field | Value |
+|---|---|
+| Node.js version | 22 (or the newest 20.x/22.x offered) |
+| Application mode | Production |
+| Application root | `karma-thalo` |
+| Application URL | your domain or subdomain, e.g. `work.yourstudio.com` |
+| Application startup file | `app.js` |
+
+Click **Create**, then **Stop App** for now.
+
+### Upload
+
+cPanel → **File Manager** → open the `karma-thalo` folder → **Upload** `dist-cpanel.zip` →
+select it → **Extract** (into the same folder). You should see `app.js`, `server.js`,
+`node_modules`, `drizzle`, `scripts`, `public`. Don't click "Run NPM Install": the package
+already holds everything it needs, built for Linux.
+
+### Environment variables
+
+In the app's page under **Environment variables** (or in a `.env` file next to `app.js`,
+permissions 600), add:
 
 | Variable | Value |
 |---|---|
+| `DATABASE_URL` | the connection string above |
 | `BETTER_AUTH_URL` | `https://work.yourstudio.com` (your public URL, no trailing slash) |
-| `BETTER_AUTH_SECRET` | `openssl rand -base64 32` |
-| `POSTGRES_PASSWORD` | a long random string (used by the bundled Postgres) |
-| `S3_ACCESS_KEY`, `S3_SECRET_KEY` | long random strings for the bundled storage, or your R2 / S3 keys |
-| `S3_BUCKET`, `S3_REGION` | e.g. `karma-thalo`, `us-east-1` (`auto` for R2) |
-| `S3_ENDPOINT` | leave empty for the bundled storage; your R2 / S3 endpoint otherwise |
-| Email | see [Email](#email) below. **Without it, nobody receives invites or password resets.** |
-| `VAPID_*` | `pnpm vapid` on any machine, paste the pair (enables browser push) |
-| `GOOGLE_CLIENT_ID/SECRET` | optional, shows "Continue with Google" |
-| `TWILIO_*` | optional, enables SMS / call escalation for emergencies |
+| `BETTER_AUTH_SECRET` | 32+ random characters: `openssl rand -base64 32` |
+| `CRON_SECRET` | 24+ random characters: `openssl rand -hex 24` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | see [Email](#email) |
+| `STORAGE_DIR` | optional; default is `../karma-thalo-storage`, beside the app folder and outside `public_html`, so uploads survive updates |
+| `VAPID_*`, `GOOGLE_CLIENT_*`, `TWILIO_*` | optional, as in `.env.example` |
 
-Do not set `DATABASE_URL` in this file: `docker-compose.prod.yml` builds it from `POSTGRES_PASSWORD`.
+Click **Start App** (or **Restart**). On every start the app applies pending database
+migrations, then serves. Open your URL: you should get the sign-in page, and
+`https://work.yourstudio.com/api/health` should answer `{"ok":true}`.
 
-Start it:
+### First account
 
-```bash
-docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
-```
-
-On every start the app applies pending database migrations, then serves on `127.0.0.1:3000`. Check it: `curl localhost:3000/api/health` → `{"ok":true}`.
-
-Create your workspace and the first Owner (once):
+Open cPanel → **Terminal** (or SSH). The Node.js App page shows a command at the top to enter the
+app's environment; run it, then:
 
 ```bash
-docker compose -f docker-compose.prod.yml exec app \
-  node scripts/create-owner.mjs --workspace "Aayatra Studio" --name "Your Name" --email you@yourstudio.com --timezone Asia/Kathmandu
+cd ~/karma-thalo
+node scripts/create-owner.mjs --workspace "Aayatra Studio" --name "Your Name" --email you@yourstudio.com --timezone Asia/Kathmandu
 ```
 
-It prints a temporary password once (or set `OWNER_PASSWORD` on the command to choose one). Sign in, change it in Settings → Profile, then invite everyone else from Settings → People.
+It prints a temporary password once (or set `OWNER_PASSWORD=…` before the command to choose
+one). Sign in, change it in Settings → Profile, and invite everyone from Settings → People.
 
-### HTTPS with Caddy
+### Background jobs (cron)
 
-```caddy
-# /etc/caddy/Caddyfile
-work.yourstudio.com {
-  encode zstd gzip
-  reverse_proxy 127.0.0.1:3000 {
-    # keep live updates (Server-Sent Events) streaming
-    flush_interval -1
-  }
-}
+Reminders, digests, lead follow-ups, presence and emergency escalation run on a schedule.
+cPanel stops a Node app that nobody is using, so a cron job runs them. cPanel → **Cron Jobs** →
+Common settings "Once Per Minute", command:
+
+```bash
+curl -fsS -H "Authorization: Bearer YOUR_CRON_SECRET" https://work.yourstudio.com/api/cron >/dev/null
 ```
 
-`sudo systemctl reload caddy`. Caddy gets and renews the certificate itself.
+This also keeps the app awake, so the first visitor of the morning doesn't wait for it to start.
+
+### HTTPS
+
+cPanel → **SSL/TLS Status** → run AutoSSL for the domain, then turn on **Force HTTPS Redirect** in
+Domains.
 
 ### Updating
 
-```bash
-git pull
-docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
-```
-
-Migrations run automatically on start.
+`pnpm build:cpanel` again, upload the new zip to `karma-thalo`, Extract (overwrite), then
+**Restart** in Setup Node.js App. Migrations run on start. Uploads are kept in the storage folder,
+outside the app folder.
 
 ### Backups
 
-```bash
-# database (daily cron is a good idea)
-docker compose -f docker-compose.prod.yml exec -T postgres pg_dump -U karma karma_thalo | gzip > backup-$(date +%F).sql.gz
-```
+- Database: cPanel → **Backup** includes PostgreSQL databases, or **phpPgAdmin** → Export.
+- Files: the storage folder (`~/karma-thalo-storage` by default); download it or include it in
+  your cPanel backups.
 
-Back up the `storagedata` volume too (or rely on your S3 provider's versioning).
+### If something's wrong
+
+| What you see | Why, and what to do |
+|---|---|
+| "Application error" / 503 right after start | Look at the app's log (Setup Node.js App shows its location; often `stderr.log` in the app folder). `migrations failed` means `DATABASE_URL` is wrong or the user lacks privileges. |
+| Chat messages arrive a second or two late | The host buffers live streams; the app noticed and switched to checking every 2 s. Ask the host to disable response buffering for the app (nginx `proxy_buffering off` / LiteSpeed "no buffer") for instant delivery. |
+| The app stops or restarts under load | Memory limit: check cPanel → **Resource Usage**. The app needs about 300–500 MB. |
+| Avatars fail to upload | The package's image library is for Linux x64. On an ARM server, build the package on an ARM Linux machine. |
+| No emails | Check the log for `[email] NOT ready` and see [Email](#email). |
+| Sign-in accepts the password but returns to the sign-in page | The site was opened with `http://` while `BETTER_AUTH_URL` is `https://`: browsers drop the secure sign-in cookie. Turn on **Force HTTPS Redirect** (above). Sign-in works from any device and any address the site answers on (www or not); no device is remembered or required. |
 
 ---
 
-## 2. Vercel + Neon (or Supabase)
+## 2. Any Linux server (no cPanel)
 
-1. Create a Postgres database on Neon or Supabase and copy its connection string (use the **pooled** URL).
-2. Create an R2 (or S3) bucket and an access key.
-3. Import the repo in Vercel. Set the environment variables from the table above, plus `DATABASE_URL`. Set `BETTER_AUTH_URL` to the Vercel URL or your domain.
-4. Run migrations from your machine once per release: `DATABASE_URL=<url> pnpm tsx scripts/migrate.ts`.
-5. Create the first Owner: `DATABASE_URL=<url> OWNER_PASSWORD=<pick one> pnpm tsx scripts/create-owner.ts --workspace "…" --name "…" --email …`.
-6. Background jobs don't run on serverless by themselves. Until a cron endpoint exists, meeting reminders, digests, lead follow-ups, presence and escalation will only run while some request is being served. For a studio relying on emergency escalation, use the VPS path.
+Node 22, PostgreSQL 17 (`apt install postgresql`), and a reverse proxy for HTTPS.
+
+```bash
+pnpm build:cpanel                         # on your computer; copy dist-cpanel.zip to the server
+unzip dist-cpanel.zip -d ~/karma-thalo && cd ~/karma-thalo
+cp /path/to/your.env .env                 # same variables as the cPanel table
+npm i -g pm2
+PORT=3000 pm2 start app.js --name karma-thalo && pm2 save && pm2 startup
+```
+
+nginx in front: `proxy_pass http://127.0.0.1:3000;` and, for live updates,
+`proxy_buffering off;` on `/api/realtime`. Add the same cron line as above (`crontab -e`).
+
+---
+
+## Why not Vercel
+
+The app was slow on Vercel for reasons the code can't fix there: Vercel runs it in the US by
+default (300 ms+ from Nepal per request, several per page), every request may start a fresh
+"cold" function, live chat connections are cut off after a short time, and background jobs
+don't run. A single Node process near your users (cPanel or a server in Singapore / Mumbai)
+avoids all four.
 
 ---
 
@@ -125,10 +182,10 @@ Emails go out **from** the Gmail account with the `MAIL_FROM` name; invite repli
 
 | `MAIL_TRANSPORT` | Goes to | Needs |
 |---|---|---|
-| unset | `smtp` when `SMTP_HOST` names a real server, else `resend` when `RESEND_API_KEY` is set, else `mailpit` in development | |
+| unset | `smtp` when `SMTP_HOST` names a real server, else `resend` when `RESEND_API_KEY` is set, else `outbox` in development | |
 | `smtp` | Any SMTP server (Gmail, Postmark, SendGrid, Mailgun, Amazon SES…) | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` |
 | `resend` | Resend's API | `RESEND_API_KEY` |
-| `mailpit` | The local test inbox at http://localhost:8025. **Nothing reaches real inboxes.** The e2e tests force this. | `docker compose up -d mailpit` |
+| `outbox` | JSON files in `MAIL_OUTBOX_DIR` (default `.mail-outbox`). **Nothing reaches real inboxes.** The e2e tests force this. | nothing |
 
 With a sending provider (not Gmail) the address in `MAIL_FROM` (`"कर्म थलो <work@yourstudio.com>"`) is used and must be on a domain you verified; for Resend, until the domain is verified it only delivers to your own address (other recipients get a 403, which the invite page shows). `EMAIL_FROM` from older configs is still read as a fallback.
 

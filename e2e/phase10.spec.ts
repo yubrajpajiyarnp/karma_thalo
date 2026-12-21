@@ -1,7 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
-import { signIn } from "./helpers";
+import { outbox, signIn } from "./helpers";
 
-const MAILPIT = process.env.MAILPIT_URL ?? "http://localhost:8025";
 
 test("ideas: share, vote, and turn into a task", async ({ page }) => {
   const title = `E2E idea ${Date.now()}`;
@@ -43,8 +42,11 @@ test("members see their own track record, not others' or the reports", async ({ 
   await signIn(page, "rohan");
   await page.goto(rohanHref!);
   await expect(page.getByText("Your track record")).toBeVisible();
-  const other = await page.goto(rinaHref!);
-  expect(other?.status()).toBe(404);
+  // Someone else's record is not found. (The status is 200, not 404: the app's loading screen
+  // starts the response before the page decides; what matters is that nothing of Rina's shows.)
+  await page.goto(rinaHref!);
+  await expect(page.getByText("This page could not be found.")).toBeVisible();
+  await expect(page.getByText("Rina Joshi")).toHaveCount(0);
   await page.goto("/reports");
   await expect(page).toHaveURL(/forbidden/);
   expect((await page.request.get("/api/reports/export?report=workload")).status()).toBe(403);
@@ -61,11 +63,9 @@ async function resetPassword(page: Page, email: string, newPassword: string) {
   let link: string | undefined;
   await expect
     .poll(async () => {
-      const r = await page.request.get(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${email} subject:"Reset your"`)}&limit=1`);
-      const m = (await r.json()).messages?.[0];
-      if (!m || new Date(m.Created).getTime() < since - 1000) return null;
-      const full = await (await page.request.get(`${MAILPIT}/api/v1/message/${m.ID}`)).json();
-      link = full.Text.match(/https?:\/\/\S+/)?.[0];
+      const m = (await outbox(email)).find((x) => x.subject.startsWith("Reset your"));
+      if (!m || new Date(m.date).getTime() < since - 1000) return null;
+      link = m.text.match(/https?:\/\/\S+/)?.[0];
       return link ?? null;
     })
     .not.toBeNull();

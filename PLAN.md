@@ -26,7 +26,7 @@ Status legend: [x] done · [~] partly done · [ ] not started
 
 **Phase 0 demo note (verified 18 Dec 2026):** 144 unit tests and 3 Playwright tests pass; `pnpm build` passes; invite link → new member lands on a scoped dashboard (no projects, no money).
 
-Demo: `docker compose up -d && pnpm i && pnpm db:migrate && pnpm db:seed && pnpm dev`, then sign in as `priya@karmathalo.test` / `demo-password-123`.
+Demo (now without Docker, see README): `pnpm i && pnpm db:migrate && pnpm db:seed && pnpm dev`, then sign in as `priya@karmathalo.test` / `demo-password-123`.
 
 ## Phase 1 — People & photos ✓ (ef06cf4)
 - [x] P1-01 Invite single + CSV, role/team/start date, rate limited

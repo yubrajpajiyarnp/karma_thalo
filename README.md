@@ -14,11 +14,12 @@ The whole studio in one place: projects with stages and owners, a live portfolio
 
 ## Run it locally
 
-Needs Node 22+, pnpm 10 and Docker.
+Needs Node 22+, pnpm 10 and PostgreSQL 17. No Docker.
 
 ```bash
+brew install postgresql@17 && brew services start postgresql@17      # once, on a Mac
+psql -d postgres -c "create role karma login password 'karma'" -c "create database karma_thalo owner karma"
 cp .env.example .env          # then set BETTER_AUTH_SECRET (openssl rand -base64 32)
-docker compose up -d          # Postgres :5433, S3 storage :9000, Mailpit :8025
 pnpm i
 pnpm db:migrate
 pnpm db:seed                  # demo workspace; prints an invite link to try
@@ -37,7 +38,7 @@ Demo sign-ins all use the password `demo-password-123`:
 | Rina, Sam, Rohan | `rina@…`, `sam@…`, `rohan@…` | Members |
 | Tara (Lumen Coffee) | `tara@karmathalo.test` | Client: sees only the client portal |
 
-**Email** goes out through Gmail SMTP when `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` (an App Password) and `MAIL_FROM` are set in `.env`; check with `pnpm test-email -- you@example.com` (see [docs/deploy.md#email](docs/deploy.md#email)). Without SMTP settings, development mail lands in Mailpit at http://localhost:8025 and reaches nobody. `pnpm test:e2e` always uses Mailpit, on its own server at port 3100.
+**Email** goes out through Gmail SMTP when `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` (an App Password) and `MAIL_FROM` are set in `.env`; check with `pnpm test-email -- you@example.com` (see [docs/deploy.md#email](docs/deploy.md#email)). Without SMTP settings, development mail is saved as files in `.mail-outbox/` and reaches nobody. `pnpm test:e2e` always does that, on its own server at port 3100. Uploaded files live in `storage/` (set `STORAGE_DIR` to move them).
 
 ## What's in it
 
@@ -56,17 +57,18 @@ Demo sign-ins all use the password `demo-password-123`:
 
 ## Deploy
 
-See **[docs/deploy.md](docs/deploy.md)**: a VPS with Docker (recommended: `docker-compose.prod.yml`, migrations on start, `create-owner` for the first account, Caddy for HTTPS), or Vercel + Neon / Supabase.
+On **cPanel** (Setup Node.js App + PostgreSQL): `pnpm build:cpanel` makes `dist-cpanel.zip`; upload it, set the environment, add one cron job. Step by step in **[docs/deploy.md](docs/deploy.md)**, along with any plain Linux server (Node + PM2).
 
 ## Scripts
 
 | Command | What it does |
 |---|---|
 | `pnpm dev` / `pnpm build` / `pnpm start` | Next.js |
+| `pnpm build:cpanel` | Production build packaged for cPanel: `dist-cpanel.zip` (startup file `app.js`) |
 | `pnpm db:generate` / `pnpm db:migrate` | Drizzle migrations (committed in `drizzle/`) |
 | `pnpm db:seed` | Reset and seed the demo workspace |
 | `pnpm test` | Vitest unit tests |
-| `pnpm test:e2e` | Playwright end-to-end and accessibility tests (starts its own server on :3100 with Mailpit as the mail transport; needs a seeded DB and Mailpit) |
+| `pnpm test:e2e` | Playwright end-to-end and accessibility tests (starts its own server on :3100 with emails saved to `.mail-outbox-e2e/`; needs a seeded DB) |
 | `pnpm lint` / `pnpm typecheck` / `pnpm format` | Quality gates (also run by the pre-commit hook) |
 | `pnpm vapid` | Generate a web-push key pair |
 | `pnpm test-email -- you@example.com [--invite]` | Log in to the mail server, send one email and print the server's reply (`email:test` is the same) |

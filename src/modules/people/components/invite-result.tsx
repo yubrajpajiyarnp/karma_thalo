@@ -21,7 +21,7 @@ function CopyLink({ url }: { url: string }) {
  * What happened to each invite email. "Sent" only appears when the provider accepted the message;
  * in development it also says the mail went to the local test inbox, not to the real address.
  */
-export function InviteResult({ results, transport, catcherUrl }: { results: InviteOutcome[]; transport: string; catcherUrl: string | null }) {
+export function InviteResult({ results, transport }: { results: InviteOutcome[]; transport: string }) {
   const sent = results.filter((r) => r.emailed);
   const failed = results.filter((r) => !r.emailed);
   const catcher = transport === "catcher";
@@ -31,19 +31,10 @@ export function InviteResult({ results, transport, catcherUrl }: { results: Invi
         <div role="status" className="rounded-xl border-2 border-success bg-success-bg p-3 text-sm text-success">
           <p className="font-semibold">
             {catcher
-              ? `${sent.length} invite email${sent.length > 1 ? "s" : ""} delivered to the local test inbox (Mailpit), not to the real address${sent.length > 1 ? "es" : ""}.`
+              ? `${sent.length} invite email${sent.length > 1 ? "s" : ""} saved to the local outbox folder, not sent to the real address${sent.length > 1 ? "es" : ""}.`
               : `Emailed ${sent.length} invite${sent.length > 1 ? "s" : ""}.`}{" "}
             Links are valid 7 days.
           </p>
-          {catcher && catcherUrl && (
-            <p className="mt-1 text-xs">
-              Open{" "}
-              <a href={catcherUrl} target="_blank" rel="noopener noreferrer" className="font-semibold underline">
-                the test inbox
-              </a>{" "}
-              to see them, or set the SMTP_* settings in .env to deliver for real.
-            </p>
-          )}
           <ul className="mt-2 flex flex-col gap-1">
             {sent.map((l) => (
               <li key={l.url} className="flex items-center gap-2">

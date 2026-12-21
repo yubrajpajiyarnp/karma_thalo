@@ -31,18 +31,33 @@ async function tick(name: string) {
   }
 }
 
-let imported = false;
+let imported: Promise<void> | null = null;
+function importJobs() {
+  // Import job modules here so they register themselves.
+  imported ??= (async () => {
+    await import("@/modules/incidents/server/escalation");
+    await import("./reminders");
+    await import("./presence");
+  })();
+  return imported;
+}
+
+/**
+ * Run every job once, now. Called by /api/cron from the host's cron (cPanel), because a
+ * Passenger-hosted app is stopped when idle and its in-process timers stop with it. Every job
+ * is idempotent and takes an advisory lock, so this is safe alongside the timers.
+ */
+export async function runJobsOnce() {
+  await importJobs();
+  const names = [...state.registry.keys()];
+  await Promise.all(names.map((n) => tick(n)));
+  return names;
+}
 
 /** Start every registered job once per process. Safe to call on every request. */
 export async function ensureJobs() {
   if (process.env.KT_JOBS === "off" || process.env.NEXT_PHASE === "phase-production-build") return;
-  if (!imported) {
-    imported = true;
-    // Import job modules here so they register themselves.
-    await import("@/modules/incidents/server/escalation");
-    await import("./reminders");
-    await import("./presence");
-  }
+  await importJobs();
   const fresh = [...state.registry.values()].filter((j) => !state.running.has(j.name));
   for (const job of fresh) {
     state.running.add(job.name);

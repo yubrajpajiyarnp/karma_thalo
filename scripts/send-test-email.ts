@@ -23,7 +23,7 @@ async function main() {
   // The address is SMTP_USER: printed masked, like every credential-ish value.
   console.log(`From:      ${t.fromName} <${maskEmail(t.fromAddress)}>`);
   if (t.problem) console.log(`Warning:   ${t.problem}`);
-  if (t.kind === "mailpit") console.log("Note:      Mailpit keeps the email locally; it will NOT reach the real inbox. Open http://localhost:8025");
+  if (t.kind === "outbox") console.log("Note:      outbox mode saves the email as a file in .mail-outbox; it will NOT reach the real inbox.");
 
   const v = await verifyTransport();
   if (!v.ok) {
@@ -55,7 +55,7 @@ async function main() {
   if (r.ok) {
     console.log(`✓ Accepted by ${r.transport}${r.id ? ` (id ${r.id})` : ""}.`);
     if (r.response) console.log(`  Server said: ${r.response}`);
-    if (r.transport !== "mailpit") console.log("  Check the inbox and the spam folder. If it never arrives, check the provider's logs for this id.");
+    if (r.transport !== "outbox") console.log("  Check the inbox and the spam folder. If it never arrives, check the provider's logs for this id.");
     process.exit(0);
   }
   console.error(`✗ Not sent (${r.transport ?? "no transport"}${r.status ? `, status ${r.status}` : ""}${r.code ? `, ${r.code}` : ""}): ${r.error}`);
