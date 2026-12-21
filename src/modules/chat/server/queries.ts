@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull, ne, sql } from "drizzle-orm";
 import { db, schema as s } from "@/server/db";
 import { can, ForbiddenError } from "@/server/rbac/can";
 import type { CurrentMember } from "@/server/session";
@@ -143,6 +143,24 @@ export async function getMessages(me: CurrentMember, channelId: string, limit = 
     .orderBy(desc(s.message.createdAt))
     .limit(limit);
   return decorate(me, rows.reverse());
+}
+
+/** New top-level messages after `after` (oldest first): what a live chat appends. */
+export async function getMessagesAfter(me: CurrentMember, channelId: string, after: Date) {
+  const rows = await db
+    .select({ m: s.message, ...authorCols })
+    .from(s.message)
+    .leftJoin(s.user, eq(s.user.id, s.message.authorId))
+    .where(and(eq(s.message.channelId, channelId), isNull(s.message.parentId), gt(s.message.createdAt, after)))
+    .orderBy(asc(s.message.createdAt))
+    .limit(150);
+  return decorate(me, rows);
+}
+
+/** Unread counts per joined channel, for the live sidebar. */
+export async function unreadByChannel(me: CurrentMember) {
+  const rows = await listChannels(me);
+  return Object.fromEntries(rows.map((c) => [c.id, { unread: c.unread, urgentUnread: c.urgentUnread }]));
 }
 
 export async function getThread(me: CurrentMember, channelId: string, parentId: string) {

@@ -1,6 +1,7 @@
 import "server-only";
 import { db, schema as s } from "./db";
 import { deliverNotification } from "./notifier";
+import { later } from "./later";
 
 type Tx = Pick<typeof db, "insert">;
 
@@ -32,5 +33,6 @@ export async function notify(n: NotifyInput) {
     .insert(s.notification)
     .values(ids.map((userId) => ({ workspaceId: n.workspaceId, userId, kind: n.kind, title: n.title, body: n.body, href: n.href, urgent: n.urgent ?? false })))
     .returning();
-  await Promise.all(rows.map((r) => deliverNotification(r)));
+  // Push and email can take seconds (Gmail SMTP); the person who acted shouldn't wait for them.
+  later(() => Promise.all(rows.map((r) => deliverNotification(r))));
 }

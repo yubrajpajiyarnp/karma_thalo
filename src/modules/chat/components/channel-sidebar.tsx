@@ -1,5 +1,5 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Hash, Lock, Megaphone, Plus, Siren, Users } from "lucide-react";
@@ -36,15 +36,44 @@ export function ChannelSidebar({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  useRealtime([`ws:${workspaceId}`, `user:${me}`], (_c, data) => {
-    const t = (data as { type?: string }).type;
-    if (t === "chat.unread" || t === "incident.changed" || t === "presence" || t === "chat.read") router.refresh();
-  });
-
   const current = decodeURIComponent(pathname.split("/")[2] ?? "");
-  const room = channels.find((c) => c.kind === "incident");
-  const regular = channels.filter((c) => c.kind !== "incident" && c.kind !== "dm");
-  const dms = channels.filter((c) => c.kind === "dm");
+
+  // Unread counts update in place; only a channel this sidebar doesn't know about yet (someone
+  // just created it) or an emergency re-renders the page.
+  const [counts, setCounts] = useState<Record<string, { unread: number; urgentUnread: number }>>({});
+  const [seed, setSeed] = useState(channels);
+  if (seed !== channels) {
+    setSeed(channels);
+    setCounts({});
+  }
+  const fetching = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const refreshCounts = () => {
+    clearTimeout(fetching.current);
+    fetching.current = setTimeout(async () => {
+      const res = await fetch("/api/chat/unread", { cache: "no-store" }).catch(() => null);
+      if (!res?.ok) return;
+      const body = (await res.json()) as { channels: Record<string, { unread: number; urgentUnread: number }> };
+      if (Object.keys(body.channels).some((id) => !channels.some((c) => c.id === id))) return router.refresh();
+      setCounts(body.channels);
+    }, 400); // a burst of messages → one request
+  };
+  useRealtime([`ws:${workspaceId}`, `user:${me}`], (_c, data) => {
+    const d = data as { type?: string; channelId?: string };
+    if (d.type === "chat.unread") {
+      const open = channels.find((c) => c.name === current);
+      if (d.channelId && open?.id === d.channelId) return; // the open room marks itself read
+      refreshCounts();
+    } else if (d.type === "chat.read" && d.channelId) {
+      const id = d.channelId;
+      setCounts((cur) => ({ ...cur, [id]: { unread: 0, urgentUnread: 0 } }));
+    } else if (d.type === "incident.changed") router.refresh();
+  });
+  const withCounts = (c: Item): Item => (counts[c.id] ? { ...c, ...counts[c.id] } : c);
+
+  const live = channels.map(withCounts);
+  const room = live.find((c) => c.kind === "incident");
+  const regular = live.filter((c) => c.kind !== "incident" && c.kind !== "dm");
+  const dms = live.filter((c) => c.kind === "dm");
 
   const row = (c: Item, label: React.ReactNode, icon: React.ReactNode) => (
     <li key={c.id}>

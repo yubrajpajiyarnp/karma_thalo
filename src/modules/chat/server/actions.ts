@@ -6,6 +6,7 @@ import { createTask } from "@/modules/projects/server/actions";
 import { rateLimit, run, UserError } from "@/server/action";
 import { logActivity, notify } from "@/server/activity";
 import { db, schema as s } from "@/server/db";
+import { later } from "@/server/later";
 import { mentionsEveryone, resolveMentions } from "@/server/mentions";
 import { publish } from "@/server/realtime";
 import { ForbiddenError } from "@/server/rbac/can";
@@ -46,35 +47,39 @@ export async function sendMessage(input: z.input<typeof SendInput>) {
       .returning();
     await db.update(s.channelMember).set({ lastReadAt: row!.createdAt }).where(and(eq(s.channelMember.channelId, c.id), eq(s.channelMember.userId, me.userId)));
 
-    // Notify: @mentions, @here (everyone in the channel), DMs, and thread participants.
-    const href = `/chat/${c.name}${m.parentId ? `?thread=${m.parentId}` : ""}`;
-    const label = c.kind === "dm" ? `${me.name}` : `${me.name.split(" ")[0]} in #${c.name}`;
-    const mentioned = await resolveMentions(me.workspaceId, m.body);
-    const everyone = mentionsEveryone(m.body) ? (await channelMembers(c.id, me.workspaceId, c.kind)).map((u) => u.id) : [];
-    const dmOther = c.kind === "dm" ? (await channelMembers(c.id, me.workspaceId, c.kind)).map((u) => u.id) : [];
-    let threadPeople: string[] = [];
-    if (m.parentId) {
-      const rows = await db
-        .select({ a: s.message.authorId })
-        .from(s.message)
-        .where(and(eq(s.message.channelId, c.id), inArray(s.message.id, [m.parentId])));
-      const replies = await db.select({ a: s.message.authorId }).from(s.message).where(eq(s.message.parentId, m.parentId));
-      threadPeople = [...rows, ...replies].map((r) => r.a).filter((x): x is string => !!x);
-    }
-    const ids = [...new Set([...mentioned, ...everyone, ...dmOther, ...threadPeople])];
-    if (ids.length)
-      await notify({
-        workspaceId: me.workspaceId,
-        userIds: ids,
-        exceptUserId: me.userId,
-        kind: mentioned.length || everyone.length ? "mentioned" : "chat",
-        title: m.urgent ? `URGENT · ${label}` : label,
-        body: m.body.slice(0, 200),
-        href,
-        urgent: !!m.urgent,
-      });
+    // Everyone sees the message now; working out who to notify (mentions, @here, DM, thread)
+    // and emailing them happens after the response.
     changed(me.workspaceId, c.id, { id: row!.id, parentId: m.parentId ?? null });
-    return row!.id;
+    later(async () => {
+      // Notify: @mentions, @here (everyone in the channel), DMs, and thread participants.
+      const href = `/chat/${c.name}${m.parentId ? `?thread=${m.parentId}` : ""}`;
+      const label = c.kind === "dm" ? `${me.name}` : `${me.name.split(" ")[0]} in #${c.name}`;
+      const mentioned = await resolveMentions(me.workspaceId, m.body);
+      const everyone = mentionsEveryone(m.body) ? (await channelMembers(c.id, me.workspaceId, c.kind)).map((u) => u.id) : [];
+      const dmOther = c.kind === "dm" ? (await channelMembers(c.id, me.workspaceId, c.kind)).map((u) => u.id) : [];
+      let threadPeople: string[] = [];
+      if (m.parentId) {
+        const rows = await db
+          .select({ a: s.message.authorId })
+          .from(s.message)
+          .where(and(eq(s.message.channelId, c.id), inArray(s.message.id, [m.parentId])));
+        const replies = await db.select({ a: s.message.authorId }).from(s.message).where(eq(s.message.parentId, m.parentId));
+        threadPeople = [...rows, ...replies].map((r) => r.a).filter((x): x is string => !!x);
+      }
+      const ids = [...new Set([...mentioned, ...everyone, ...dmOther, ...threadPeople])];
+      if (ids.length)
+        await notify({
+          workspaceId: me.workspaceId,
+          userIds: ids,
+          exceptUserId: me.userId,
+          kind: mentioned.length || everyone.length ? "mentioned" : "chat",
+          title: m.urgent ? `URGENT · ${label}` : label,
+          body: m.body.slice(0, 200),
+          href,
+          urgent: !!m.urgent,
+        });
+    });
+    return { id: row!.id, createdAt: row!.createdAt };
   });
 }
 
@@ -126,7 +131,7 @@ export async function markRead(channelId: string) {
       .insert(s.channelMember)
       .values({ channelId: c.id, userId: me.userId, lastReadAt: new Date() })
       .onConflictDoUpdate({ target: [s.channelMember.channelId, s.channelMember.userId], set: { lastReadAt: new Date() } });
-    publish(`user:${me.userId}`, { type: "chat.read" });
+    publish(`user:${me.userId}`, { type: "chat.read", channelId: c.id });
   });
 }
 

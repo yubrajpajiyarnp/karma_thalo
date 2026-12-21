@@ -11,6 +11,24 @@ export async function ensureChannel(workspaceId: string, name: string, kind: "pu
   return created ?? (await db.select().from(s.channel).where(and(eq(s.channel.workspaceId, workspaceId), eq(s.channel.name, name))))[0]!;
 }
 
+const defaultsDone = new Map<string, Promise<unknown>>();
+/** The three channels every workspace has. Checked once per workspace per process, not per page view. */
+export function ensureDefaultChannels(workspaceId: string) {
+  let p = defaultsDone.get(workspaceId);
+  if (!p) {
+    p = Promise.all([
+      ensureChannel(workspaceId, "general", "public", "Studio-wide chat"),
+      ensureChannel(workspaceId, "announcements", "announcements", "News from the studio"),
+      ensureChannel(workspaceId, "incident-room", "incident", "Emergencies. Everyone gets an alert."),
+    ]).catch((e) => {
+      defaultsDone.delete(workspaceId);
+      throw e;
+    });
+    defaultsDone.set(workspaceId, p);
+  }
+  return p;
+}
+
 /** Post a message from the system (automations, incident timeline, bots). */
 export async function postSystemMessage(workspaceId: string, channelName: string, body: string, opts: { urgent?: boolean; authorId?: string | null } = {}) {
   const ch = await ensureChannel(workspaceId, channelName, channelName === "incident-room" ? "incident" : "public");

@@ -37,8 +37,13 @@ export const getCurrentMember = cache(async (): Promise<CurrentMember> => {
       roleKey: schema.role.key,
       roleName: schema.role.name,
       workspaceName: schema.workspace.name,
+      // From the database, not the session cookie: a changed name or photo shows at once.
+      name: schema.user.name,
+      email: schema.user.email,
+      image: schema.user.image,
     })
     .from(schema.membership)
+    .innerJoin(schema.user, eq(schema.user.id, schema.membership.userId))
     .innerJoin(schema.role, eq(schema.role.id, schema.membership.roleId))
     .innerJoin(schema.workspace, eq(schema.workspace.id, schema.membership.workspaceId))
     .where(and(eq(schema.membership.userId, session.user.id), eq(schema.membership.active, true)))
@@ -52,9 +57,9 @@ export const getCurrentMember = cache(async (): Promise<CurrentMember> => {
 
   return {
     userId: session.user.id,
-    name: session.user.name,
-    email: session.user.email,
-    image: session.user.image ?? null,
+    name: row.name,
+    email: row.email,
+    image: row.image ?? null,
     workspaceId: row.workspaceId,
     workspaceName: row.workspaceName,
     roleKey: row.roleKey,
