@@ -122,26 +122,25 @@ export function NotificationPrefs({ initial, digest: initialDigest, dndLabel, va
               <BellRing className="size-5" /> Push on this device
             </span>
           </CardTitle>
-          {!vapidKey ? (
-            <p className="text-sm text-muted">Push isn&apos;t set up on this server yet (an admin adds VAPID keys; see README).</p>
-          ) : permission === "unsupported" ? (
-            <p className="text-sm text-muted">This browser doesn&apos;t support push. On iPhone, add कर्म थलो to your Home Screen first.</p>
-          ) : (
-            <div className="flex flex-wrap items-center gap-2">
-              {subscribed && permission === "granted" ? (
-                <Button size="sm" variant="secondary" onClick={disablePush}>
-                  <BellOff /> Turn off push here
-                </Button>
-              ) : (
-                <Button size="sm" onClick={enablePush}>
-                  <BellRing /> Turn on push
-                </Button>
-              )}
-              <Button size="sm" variant="ghost" disabled={pending} onClick={() => start(async () => void (await sendTestNotification()))}>
-                <Send /> Send a test
+          {/* "Send a test" always works: it lands in the Inbox, and on this device too when push is on. */}
+          <div className="flex flex-wrap items-center gap-2">
+            {!vapidKey ? (
+              <p className="w-full text-sm text-muted">Push isn&apos;t set up on this server yet (an admin adds VAPID keys; see README). Tests still reach your Inbox.</p>
+            ) : permission === "unsupported" ? (
+              <p className="w-full text-sm text-muted">This browser doesn&apos;t support push. On iPhone, add कर्म थलो to your Home Screen first.</p>
+            ) : subscribed && permission === "granted" ? (
+              <Button size="sm" variant="secondary" onClick={disablePush}>
+                <BellOff /> Turn off push here
               </Button>
-            </div>
-          )}
+            ) : (
+              <Button size="sm" onClick={enablePush}>
+                <BellRing /> Turn on push
+              </Button>
+            )}
+            <Button size="sm" variant="ghost" disabled={pending} onClick={() => start(async () => void (await sendTestNotification()))}>
+              <Send /> Send a test
+            </Button>
+          </div>
         </Card>
       </div>
 
