@@ -28,10 +28,19 @@ export async function acceptInviteAction(form: FormData) {
       headers: await headers(),
     });
     userId = res.user.id;
-  } catch {
-    redirect(
-      `/invite/${encodeURIComponent(token)}?error=${encodeURIComponent("An account with this email already exists. Sign in first, then open the invite again.")}`,
-    );
+  } catch (e) {
+    // Say what actually went wrong: this used to report "account exists" for every failure,
+    // including a refused origin on phones, so a working invite link looked broken.
+    const err = e as { body?: { code?: string; message?: string }; message?: string };
+    const code = err.body?.code ?? "";
+    console.error("[invite] sign-up failed:", code || err.message);
+    const msg =
+      code === "USER_ALREADY_EXISTS" || code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL"
+        ? "An account with this email already exists. Sign in first, then open the invite again."
+        : code === "PASSWORD_TOO_SHORT" || code === "PASSWORD_TOO_LONG"
+          ? "Choose a password of 10 to 128 characters."
+          : `We couldn't create your account (${err.body?.message ?? err.message ?? "unknown error"}). Try again, or ask your admin for a new link.`;
+    redirect(`/invite/${encodeURIComponent(token)}?error=${encodeURIComponent(msg)}`);
   }
   await acceptInvite(inv, userId);
   redirect("/onboarding");

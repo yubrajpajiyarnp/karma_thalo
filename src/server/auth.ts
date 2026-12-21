@@ -13,11 +13,35 @@ const google =
 
 export const googleEnabled = Boolean(google);
 
+/**
+ * Origins allowed to sign in: the address the site was opened on, whatever it is. Better Auth
+ * only trusts BETTER_AUTH_URL by default, so the same correct email and password were refused
+ * ("Invalid origin") from a phone that opened the site by the computer's network address, from
+ * www vs. no-www, or from a second domain. Trusting the request's own host still blocks other
+ * websites from posting sign-ins (their Origin never matches our Host): that's the CSRF check.
+ * TRUSTED_ORIGINS (comma separated) adds more, e.g. a separate front-end domain.
+ */
+export function sameSiteOrigins(request?: Request) {
+  const extra = (process.env.TRUSTED_ORIGINS ?? "")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean);
+  if (!request) return extra;
+  const hosts = [request.headers.get("host"), request.headers.get("x-forwarded-host")?.split(",")[0]?.trim()].filter((h): h is string => !!h);
+  // Behind cPanel / a proxy, Node may see http while the browser used https: allow both.
+  return [...extra, ...hosts.flatMap((h) => [`https://${h}`, `http://${h}`])];
+}
+
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
     provider: "pg",
     schema: { user: schema.user, session: schema.session, account: schema.account, verification: schema.verification },
   }),
+  // The session is checked from a signed cookie for up to a minute instead of a database read on
+  // every request. A signed-out or revoked session can live on for at most that minute; access
+  // itself (active membership, role) is still read from the database on every request.
+  session: { cookieCache: { enabled: true, maxAge: 60 } },
+  trustedOrigins: sameSiteOrigins,
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 10,
