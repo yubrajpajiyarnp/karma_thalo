@@ -43,7 +43,7 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/project
           <Link href={q({ view: asTable ? undefined : "table" })} className="inline-flex items-center gap-1.5 rounded-[var(--radius-control)] border-2 border-outline px-3 py-1.5 text-sm font-semibold">
             {asTable ? <LayoutGrid className="size-4" /> : <Rows3 className="size-4" />} {asTable ? "Cards" : "Table"}
           </Link>
-          {can(me, "project:create") && <NewProjectDialog clients={clients} people={people} seesValue={seesValue} />}
+          {can(me, "project:create") && <NewProjectDialog clients={clients} people={people} seesValue={seesValue} currency={me.currency} />}
         </div>
       </div>
 
@@ -71,7 +71,7 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/project
                     <p className="text-xs text-muted">{p.clientName ?? "Internal"}</p>
                   </td>
                   <td className="border-b border-line px-3 py-2.5">{p.leadName && <Avatar name={p.leadName} src={p.leadImage} size="sm" />}</td>
-                  {seesValue && <td className="border-b border-line px-3 py-2.5 font-mono">{p.valueCents != null ? formatMoney(p.valueCents) : "Internal"}</td>}
+                  {seesValue && <td className="border-b border-line px-3 py-2.5 font-mono">{p.valueCents != null ? formatMoney(p.valueCents, p.currency) : "Internal"}</td>}
                   <td className="border-b border-line px-3 py-2.5">
                     <div className="flex items-center gap-2">
                       <Progress value={p.completion} className="w-20" /> <span className="font-mono text-xs">{p.completion}%</span>
@@ -99,7 +99,7 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/project
                   </div>
                   <Chip tone={PROJECT_STATE[p.state].tone}>{PROJECT_STATE[p.state].label}</Chip>
                 </div>
-                {seesValue && <p className="font-display text-2xl font-bold text-accent">{p.valueCents != null ? formatMoney(p.valueCents) : "Internal"}</p>}
+                {seesValue && <p className="font-display text-2xl font-bold text-accent">{p.valueCents != null ? formatMoney(p.valueCents, p.currency) : "Internal"}</p>}
                 <div className="flex items-center gap-2">
                   <Progress value={p.completion} /> <span className="font-mono text-xs font-semibold">{p.completion}%</span>
                 </div>

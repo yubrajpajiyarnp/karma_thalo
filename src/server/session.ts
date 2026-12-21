@@ -1,3 +1,4 @@
+import { asCurrency, type Currency } from "@/lib/currency";
 import "server-only";
 import { cache } from "react";
 import { headers } from "next/headers";
@@ -15,6 +16,8 @@ export type CurrentMember = Actor & {
   roleKey: string;
   roleName: string;
   workspaceName: string;
+  /** The workspace's default currency for project values. */
+  currency: Currency;
 };
 
 /** The signed-in user's session, or null. Deduplicated per request. */
@@ -37,6 +40,7 @@ export const getCurrentMember = cache(async (): Promise<CurrentMember> => {
       roleKey: schema.role.key,
       roleName: schema.role.name,
       workspaceName: schema.workspace.name,
+      workspaceSettings: schema.workspace.settings,
       // From the database, not the session cookie: a changed name or photo shows at once.
       name: schema.user.name,
       email: schema.user.email,
@@ -62,6 +66,7 @@ export const getCurrentMember = cache(async (): Promise<CurrentMember> => {
     image: row.image ?? null,
     workspaceId: row.workspaceId,
     workspaceName: row.workspaceName,
+    currency: asCurrency(row.workspaceSettings?.currency),
     roleKey: row.roleKey,
     roleName: row.roleName,
     clientId: row.clientId,

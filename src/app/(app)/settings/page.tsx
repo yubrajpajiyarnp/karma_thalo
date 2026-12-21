@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Bell, Palette, ScrollText, UserCircle, UserPlus, Workflow } from "lucide-react";
-import { PageTitle } from "@/components/ui/primitives";
+import { and, eq, isNull } from "drizzle-orm";
+import { Card, CardTitle, PageTitle } from "@/components/ui/primitives";
+import { CurrencySetting } from "@/modules/settings/components/currency-setting";
+import { db, schema as s } from "@/server/db";
 import { can } from "@/server/rbac/can";
 import { getCurrentMember } from "@/server/session";
 
@@ -17,6 +20,10 @@ export default async function SettingsPage() {
     { href: "/settings/audit", label: "Audit log", text: "Role changes, exports, emergencies, admin actions.", icon: ScrollText, show: can(me, "audit:view") },
     { href: "/design", label: "Design system", text: "Aayatra theme components in light and dark.", icon: Palette, show: true },
   ].filter((i) => i.show);
+  const manage = can(me, "workspace:manage");
+  const projectCurrencies = manage
+    ? (await db.select({ c: s.project.currency }).from(s.project).where(and(eq(s.project.workspaceId, me.workspaceId), isNull(s.project.deletedAt)))).map((r) => r.c)
+    : [];
   return (
     <div className="flex flex-col gap-6">
       <PageTitle>Settings</PageTitle>
@@ -33,6 +40,12 @@ export default async function SettingsPage() {
           </li>
         ))}
       </ul>
+      {manage && (
+        <Card className="max-w-xl">
+          <CardTitle>Money</CardTitle>
+          <CurrencySetting current={me.currency} projectCurrencies={projectCurrencies} />
+        </Card>
+      )}
     </div>
   );
 }

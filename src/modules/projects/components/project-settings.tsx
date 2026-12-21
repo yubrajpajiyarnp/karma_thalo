@@ -1,7 +1,9 @@
 "use client";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { CurrencySelect } from "@/components/ui/currency-select";
 import { FormMessage, Input, Label, Select } from "@/components/ui/primitives";
+import { asCurrency, type Currency } from "@/lib/currency";
 import { celebrate } from "@/lib/confetti";
 import { toInputDate } from "@/lib/format";
 import { updateProject } from "../server/actions";
@@ -13,7 +15,7 @@ export function ProjectSettings({
   seesValue,
   canEdit,
 }: {
-  project: { id: string; name: string; state: string; valueCents: number | null; dueDate: Date | null; leadId: string | null; clientId: string | null; completionOverride: number | null };
+  project: { id: string; name: string; state: string; valueCents: number | null; currency: string; dueDate: Date | null; leadId: string | null; clientId: string | null; completionOverride: number | null };
   people: { id: string; name: string }[];
   clients: { id: string; name: string }[];
   seesValue: boolean;
@@ -73,8 +75,11 @@ export function ProjectSettings({
       </div>
       {seesValue && (
         <div>
-          <Label htmlFor="ps-value">Value (USD)</Label>
-          <Input id="ps-value" type="number" min={0} defaultValue={project.valueCents != null ? project.valueCents / 100 : ""} disabled={d} onBlur={(e) => save({ value: e.target.value === "" ? null : Number(e.target.value) })} />
+          <Label htmlFor="ps-value">Value</Label>
+          <div className="flex gap-2">
+            <CurrencySelect value={asCurrency(project.currency)} disabled={d} onChange={(e) => save({ currency: e.target.value as Currency })} />
+            <Input id="ps-value" type="number" min={0} className="min-w-0" defaultValue={project.valueCents != null ? project.valueCents / 100 : ""} disabled={d} onBlur={(e) => save({ value: e.target.value === "" ? null : Number(e.target.value) })} />
+          </div>
         </div>
       )}
       <div>

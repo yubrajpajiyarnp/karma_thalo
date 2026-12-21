@@ -53,7 +53,12 @@ export function Dashboard({ data, firstName, now }: { data: Data; firstName: str
           critical={p.critical > 0}
         />
         {p.valueCents != null && (
-          <Stat label="Total project value" value={formatMoney(p.valueCents, p.currency, true)} sub="across running projects" accent />
+          <Stat
+            label="Total project value"
+            value={formatMoney(p.valueCents, p.currency, true)}
+            sub={p.otherTotals.length ? `running projects · plus ${p.otherTotals.map((o) => formatMoney(o.cents, o.currency, true)).join(" + ")}` : "across running projects"}
+            accent
+          />
         )}
         <div className="card col-span-2 flex flex-col justify-between gap-1 p-4 sm:p-5 md:col-span-1">
           <p className="label-mono text-muted">Avg completion</p>

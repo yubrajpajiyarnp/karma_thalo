@@ -1,3 +1,4 @@
+import { totalsByCurrency } from "@/lib/currency";
 import { endOfLocalDay } from "@/lib/schedule";
 import "server-only";
 import { and, asc, eq, gte, inArray, isNotNull, isNull, lte, ne, or, sql } from "drizzle-orm";
@@ -132,7 +133,7 @@ export async function getDashboard(me: CurrentMember, now = new Date()) {
   const criticalProjects = running.filter((p) => p.state === "critical");
 
   const startOfYear = new Date(Date.UTC(now.getUTCFullYear(), 0, 1));
-  const valued = running.filter((p) => p.valueCents != null);
+  const totals = totalsByCurrency(running, me.currency);
   const portfolio = {
     total: projects.length,
     completedThisYear: projects.filter((p) => p.completedAt && p.completedAt >= startOfYear).length,
@@ -142,8 +143,10 @@ export async function getDashboard(me: CurrentMember, now = new Date()) {
     critical: criticalBugs.length + criticalProjects.length,
     criticalBugs: criticalBugs.length,
     criticalProjects: criticalProjects.length,
-    valueCents: seesValue ? valued.reduce((sum, p) => sum + (p.valueCents ?? 0), 0) : null,
-    currency: running[0]?.currency ?? "USD",
+    // Per currency: rupees and dollars are never added together.
+    valueCents: seesValue ? totals[0]!.cents : null,
+    currency: me.currency,
+    otherTotals: seesValue ? totals.slice(1) : [],
     avgCompletion: running.length ? Math.round(running.reduce((s2, p) => s2 + p.completion, 0) / running.length) : 0,
     blocked: running.filter((p) => p.step?.blocked).length,
   };

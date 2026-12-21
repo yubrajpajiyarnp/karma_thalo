@@ -32,7 +32,7 @@ async function main() {
     if (taken) throw new Error("A user with that email already exists.");
     const slug = wsName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "studio";
     await db.transaction(async (tx) => {
-      const [ws] = await tx.insert(s.workspace).values({ name: wsName, slug: `${slug}-${randomBytes(2).toString("hex")}`, settings: { ackEscalationMinutes: 2, currency: "USD" } }).returning();
+      const [ws] = await tx.insert(s.workspace).values({ name: wsName, slug: `${slug}-${randomBytes(2).toString("hex")}`, settings: { ackEscalationMinutes: 2, currency: "NPR" } }).returning();
       const roles = await seedDefaultRoles(tx as unknown as typeof db, ws!.id);
       await tx.insert(s.status).values(DEFAULT_STATUSES.map((st) => ({ workspaceId: ws!.id, ...st })));
       const id = randomUUID();

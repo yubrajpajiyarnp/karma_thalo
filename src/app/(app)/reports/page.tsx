@@ -178,6 +178,11 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
               unit="value"
               format={(c) => formatMoney(c, r.currency, true)}
             />
+            {r.otherCurrencyProjects > 0 && (
+              <p className="mt-2 text-xs text-muted">
+                In {r.currency} only; {r.otherCurrencyProjects} {r.otherCurrencyProjects === 1 ? "project is" : "projects are"} priced in another currency.
+              </p>
+            )}
           </Card>
         )}
         {r.leadPipeline && (

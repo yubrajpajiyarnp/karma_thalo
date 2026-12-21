@@ -6,6 +6,7 @@ import { run, UserError } from "@/server/action";
 import { logActivity, notify } from "@/server/activity";
 import { db, schema as s } from "@/server/db";
 import { ensureStatuses } from "@/server/statuses";
+import { CURRENCY_CODES } from "@/lib/currency";
 import { emit } from "@/server/events";
 import { resolveMentions } from "@/server/mentions";
 import { publish } from "@/server/realtime";
@@ -43,7 +44,7 @@ const ProjectInput = z.object({
   clientId: z.string().optional().nullable(),
   leadId: z.string().optional().nullable(),
   value: z.coerce.number().min(0).max(100_000_000).optional().nullable(),
-  currency: z.string().length(3).default("USD"),
+  currency: z.enum(CURRENCY_CODES).optional(),
   startDate: optDate,
   dueDate: optDate,
   template: z.enum(Object.keys(PROJECT_TEMPLATES) as [TemplateKey, ...TemplateKey[]]).default("blank"),
@@ -65,7 +66,7 @@ export async function createProject(input: z.input<typeof ProjectInput>) {
           clientId: p.clientId || null,
           leadId: p.leadId || me.userId,
           valueCents: p.value != null ? Math.round(p.value * 100) : null,
-          currency: p.currency,
+          currency: p.currency ?? me.currency,
           startDate: p.startDate ?? new Date(),
           dueDate: p.dueDate,
         })
@@ -107,6 +108,7 @@ const ProjectPatch = z.object({
   name: z.string().trim().min(2).max(120).optional(),
   state: z.enum(["on_track", "at_risk", "critical", "on_hold", "done"]).optional(),
   value: z.coerce.number().min(0).nullable().optional(),
+  currency: z.enum(CURRENCY_CODES).optional(),
   dueDate: optDate.optional(),
   leadId: z.string().optional(),
   clientId: z.string().nullable().optional(),
@@ -118,7 +120,7 @@ export async function updateProject(projectId: string, patch: z.input<typeof Pro
     const me = await getCurrentMember();
     const before = await loadProject(me, id.parse(projectId), "project:edit");
     const p = ProjectPatch.parse(patch);
-    if (p.value !== undefined) assertCan(me, "project:view_value");
+    if (p.value !== undefined || p.currency) assertCan(me, "project:view_value");
     const set: Partial<typeof s.project.$inferInsert> = {};
     if (p.name) set.name = p.name;
     if (p.state) {
@@ -126,6 +128,7 @@ export async function updateProject(projectId: string, patch: z.input<typeof Pro
       set.completedAt = p.state === "done" ? new Date() : null;
     }
     if (p.value !== undefined) set.valueCents = p.value == null ? null : Math.round(p.value * 100);
+    if (p.currency) set.currency = p.currency;
     if (p.dueDate !== undefined) set.dueDate = p.dueDate;
     if (p.leadId) set.leadId = p.leadId;
     if (p.clientId !== undefined) set.clientId = p.clientId;

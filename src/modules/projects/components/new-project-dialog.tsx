@@ -5,10 +5,12 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { FormMessage, Input, Label, Select } from "@/components/ui/primitives";
+import { CurrencySelect } from "@/components/ui/currency-select";
+import type { Currency } from "@/lib/currency";
 import { PROJECT_TEMPLATES } from "../templates";
 import { createProject } from "../server/actions";
 
-export function NewProjectDialog({ clients, people, seesValue }: { clients: { id: string; name: string }[]; people: { id: string; name: string }[]; seesValue: boolean }) {
+export function NewProjectDialog({ clients, people, seesValue, currency }: { clients: { id: string; name: string }[]; people: { id: string; name: string }[]; seesValue: boolean; currency: Currency }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,6 +35,7 @@ export function NewProjectDialog({ clients, people, seesValue }: { clients: { id
                 clientId: String(f.get("clientId") || "") || null,
                 leadId: String(f.get("leadId") || "") || null,
                 value: f.get("value") ? Number(f.get("value")) : null,
+                currency: (String(f.get("currency") || "") || undefined) as Currency | undefined,
                 dueDate: String(f.get("dueDate") || "") || null,
                 template: f.get("template") as "blank",
               });
@@ -70,8 +73,11 @@ export function NewProjectDialog({ clients, people, seesValue }: { clients: { id
           </div>
           {seesValue && (
             <div>
-              <Label htmlFor="np-value">Value (USD)</Label>
-              <Input id="np-value" name="value" type="number" min={0} step={100} placeholder="25000" />
+              <Label htmlFor="np-value">Value</Label>
+              <div className="flex gap-2">
+                <CurrencySelect name="currency" defaultValue={currency} />
+                <Input id="np-value" name="value" type="number" min={0} step={100} placeholder="250000" className="min-w-0" />
+              </div>
             </div>
           )}
           <div>

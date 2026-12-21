@@ -100,7 +100,8 @@ export async function getReports(me: CurrentMember, weeks: Range, burndownProjec
   const STATES = ["on_track", "at_risk", "critical", "on_hold", "done"] as const;
   const valueByState = seesValue
     ? STATES.map((state) => {
-        const ps = projects.filter((p) => p.state === state && p.valueCents);
+        // Only the workspace currency: rupees and dollars can't share one bar.
+        const ps = projects.filter((p) => p.state === state && p.valueCents && p.currency === me.currency);
         return { state, projects: ps.length, cents: ps.reduce((n, p) => n + (p.valueCents ?? 0), 0) };
       })
     : null;
@@ -132,7 +133,8 @@ export async function getReports(me: CurrentMember, weeks: Range, burndownProjec
     timeRows,
     timeByClient,
     valueByState,
-    currency: projects[0]?.currency ?? "USD",
+    currency: me.currency,
+    otherCurrencyProjects: seesValue ? projects.filter((p) => p.valueCents && p.currency !== me.currency).length : 0,
     bugsBySeverity,
     incidentStats,
     leadPipeline,
